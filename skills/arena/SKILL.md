@@ -1,28 +1,24 @@
 ---
 name: arena
-description: Compare independent candidate solutions and synthesize the strongest shape.
+description: Compare independent candidate solutions in parallel and synthesize the strongest shape.
+disable-model-invocation: true
 ---
 
 # Arena
 
-Use this for genuinely contested design, architecture, or implementation choices. Do not use it for deterministic mechanical edits.
+Use for genuinely contested architecture or implementation choices where independent exploration beats single-thread design. Skip for deterministic mechanical edits or straightforward changes.
 
 ## Procedure
 
-1. Define the decision, constraints, caller usage, data shape, verification contract, and write fences.
-2. Decide the number of candidates. Use at least two for a novel or contested architecture. Keep candidates structurally distinct.
-3. Launch one subagent per candidate in parallel, each in a separate context, through the available delegation capability. Give every worker the same grounded context, the decision result contract below, and explicit artifact requirements.
-4. Keep parallel writes isolated with explicit git worktrees. Read candidate artifacts directly after completion.
-5. Compare candidates on behavior, domain fit, public surface, ownership, dependency direction, reader load, invalid states, security, observability, complexity, migration risk, and verification cost.
-6. Select a base and graft only justified parts of other candidates. Do not average incompatible designs.
-7. Record the synthesis as a [decision/1](references/result-contract.md) decision.
+1. Define the decision, constraints, caller surface, verification criteria, and write boundaries.
+2. Pick the candidate count (at least 2 structurally distinct approaches).
+3. Launch one subagent per candidate in parallel, each with the same grounded context, isolated write worktrees (if writing code), and the `Decision` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#decision).
+4. Inspect each candidate's actual artifacts directly (never trust self-reports).
+5. Compare candidates on behavior, domain fit, ownership, public surface, reader load, invalid states, security, complexity, migration risk, and verification cost.
+6. Choose one base and graft only justified parts from others; never average incompatible designs.
 
-## Delegation
+If independent delegation is unavailable, report that limit explicitly instead of pretending same-context alternatives are independent.
 
-If delegation is unavailable, report that the independence requirement is unmet rather than presenting same-context alternatives as independent. The parent owns synthesis and verification. Subagent self-reports are not proof.
+For an agent-facing return, use the `Decision` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#decision).
 
-Completion: the selected shape and each rejected alternative have concrete reasons, a run with fewer candidates records why, and no external or repository state changed without explicit scope.
-
-## Agent result
-
-Load [decision/1](references/result-contract.md) before dispatching candidates or returning to another skill. Consume candidate payloads and inspect their artifacts; return the synthesis through the same contract, preserving the selected base, grafts, rejected alternatives, and limits.
+Completion: the selected base, any grafts, and concrete rejection reasons for other candidates are recorded without unintended repository changes.

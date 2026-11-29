@@ -7,4 +7,4 @@
 - Required verification: no repository-specific build, test, or CI gates were found during setup. Run relevant checks when available and report any verification gaps.
 - Maintained verification: none.
 
-Before selecting the route or preparing a branch, read the shared delivery reference supplied by `implement` (`references/delivery.md`).
+Before selecting the route or preparing a branch, read `dev-cycle`'s shared delivery reference (`skills/dev-cycle/references/delivery.md`).

@@ -1,36 +1,29 @@
 ---
 name: coding-standards
-description: Choose project coding policy, dependencies, or external APIs when a decision is unresolved.
+description: Resolve coding-policy, dependency, or external API choices from verified evidence.
+disable-model-invocation: true
 ---
 
-# Coding Decisions
+# Coding Standards and Dependencies
 
-Resolve an explicit coding-policy, dependency, or API choice. Start from the project's existing conventions, toolchain, approved behavior, and security and compatibility constraints. Reuse settled decisions.
+Resolve an explicit coding-policy, dependency, or API choice from existing project conventions, toolchain, approved behavior, and security/compatibility constraints.
 
 ## Coding policy
 
-Identify the concrete problem the proposed rule solves. Distinguish a binding project requirement from a design heuristic or preference. A convention must reduce development or reader effort without trading away required behavior or security.
+Identify the concrete problem a rule solves and distinguish binding project requirements from design heuristics. Load only the relevant reference from [principles](../principles/SKILL.md):
+- Types, boundaries, and security defaults: [types-and-boundaries.md](../principles/references/types-and-boundaries.md)
+- Readability, subtraction, and style vs runtime cost: [scope-and-readability.md](../principles/references/scope-and-readability.md)
+- Internal API replacement and migrations: [migrations-and-concurrency.md](../principles/references/migrations-and-concurrency.md)
+- Mechanical enforcement and tooling: [automation-and-autonomy.md](../principles/references/automation-and-autonomy.md)
 
-Use the canonical owner only for the question being decided:
-
-- Types and public signatures: [Type System Discipline](../principle-type-system-discipline/SKILL.md).
-- Validation and security boundaries: [Boundary Discipline](../principle-boundary-discipline/SKILL.md).
-- Readability, comments, and complexity: [Minimize Reader Load](../principle-minimize-reader-load/SKILL.md).
-- Style versus runtime cost, abstractions, and idioms: [Style Serves Outcomes](../principle-style-serves-outcomes/SKILL.md).
-- Replacing an internal API: [Migrate Callers Then Delete Legacy APIs](../principle-migrate-callers-then-delete-legacy-apis/SKILL.md).
-
-For a mechanically decidable rule, use [Build the Lever](../principle-build-the-lever/SKILL.md) to select existing enforcement before proposing new tooling. Record the rule in its authoritative configuration or policy, not a second checklist.
+Record approved rules in authoritative project config or policy rather than a duplicate checklist.
 
 ## Dependencies and APIs
 
-Prefer the standard library or an existing dependency. An addition needs a substantial capability, performance, or complexity benefit that the existing stack cannot provide reasonably.
+Prefer the standard library or an existing dependency unless a new one delivers a substantial capability, performance, or complexity win.
 
-For version, API, maintenance, security, or license facts, use [investigation](../investigation/SKILL.md) and consume its verified sources and limits. Reuse current evidence. Choose widely used, actively maintained dependencies that fit the project. Check security advisories, prefer a disclosure policy, and run applicable audits. Verify license compatibility with the distribution model; flag copyleft implications and unavailable evidence.
+Use [investigation](../investigation/SKILL.md) for current versions, official docs, maintenance health, security advisories, and license compatibility. Compare viable options against constraints (including migration and runtime cost), recommend one option, and escalate policy, dependency, compatibility, or security changes for user approval before adopting.
 
-Compare viable options against the approved constraints, including migration and runtime costs. Recommend one option with its rationale and unresolved risks. Return scope, public compatibility, and security-policy changes to the caller for the user's decision before adopting them.
+For an agent-facing return, use the `Evidence` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#evidence). A recommendation is not authorization to change project policy or dependencies.
 
-## Result
-
-For an agent-facing return, use [evidence/1](../investigation/references/result-contract.md). Distinguish verified facts from the recommendation and retain unresolved approval or evidence gaps. A recommendation is not authorization to change project policy or dependencies.
-
-Completion: the caller can identify the proposed choice, its evidence and tradeoffs, the authoritative owner, and any decision that still requires approval.
+Completion: the recommended choice, verified evidence, tradeoffs, owner, and required approvals are explicit.

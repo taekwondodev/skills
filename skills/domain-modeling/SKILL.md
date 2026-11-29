@@ -1,54 +1,26 @@
 ---
 name: domain-modeling
-description: Build and sharpen a project's domain model. Use when the user wants to pin down domain terminology or a ubiquitous language, record an architectural decision, or when another skill needs to maintain the domain model.
+description: Sharpen project domain terminology in GLOSSARY.md and record architectural decisions (ADRs).
+disable-model-invocation: true
 ---
 
 # Domain Modeling
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenge terms, invent edge-case scenarios, and write the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill. That's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+Actively sharpen domain terminology, challenge overloaded terms, and record settled glossary entries and ADRs. (Merely reading `GLOSSARY.md` for vocabulary needs no skill.) Follow `writing-for-agents` prose rules when authoring entries.
 
-Read `writing-for-agents` before writing `GLOSSARY.md` entries or ADRs. Its general writing rules govern those documents; the context and ADR formats below add only domain-specific structure.
+## Layout
 
-`GLOSSARY.md` holds the glossary. Where other content belongs, and whether a decision earns a separate record, follows [ADR-FORMAT.md](ADR-FORMAT.md).
+1. If `docs/agents/domain.md` exists, use the layout it specifies (single-context: root `GLOSSARY.md` + `docs/adr/`; multi-context: root `GLOSSARY-MAP.md` pointing to per-context files).
+2. Otherwise infer from existing files: `GLOSSARY-MAP.md` -> multi-context; otherwise single-context.
+3. Create `GLOSSARY.md` or `docs/adr/` lazily only when writing the first entry.
 
-## File structure
+## Procedure
 
-`dev-cycle-setup` decided the layout for this repo once already: single-context (`GLOSSARY.md` + `docs/adr/` at the root) or multi-context (`GLOSSARY-MAP.md` fanning out to one `GLOSSARY.md`/`docs/adr/` pair per bounded context). Read `docs/agents/domain.md` for the selected layout; this skill just writes into whichever layout is already there, never re-decides it.
+- **Challenge conflicts and fuzzy terms:** Call out terms that clash with `GLOSSARY.md` or overload two distinct concepts, and settle one canonical term.
+- **Cross-reference code:** Check whether existing code agrees with stated domain rules; surface mismatches explicitly. Use [architect](../architect/SKILL.md) only if module ownership is genuinely unsettled.
+- **Update `GLOSSARY.md` inline:** Follow [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md). Keep implementation details, specs, and scratch notes out of the glossary.
+- **Write ADRs sparingly:** Apply the placement and necessity gate in [ADR-FORMAT.md](ADR-FORMAT.md) before creating or updating an ADR.
 
-Create files lazily, only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery).
 
-## During the session
-
-### Challenge against the glossary
-
-When the user uses a term that conflicts with the existing language in `GLOSSARY.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"
-
-### Sharpen fuzzy language
-
-When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
-
-### Discuss concrete scenarios
-
-When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
-
-### Cross-reference with code
-
-When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible. Which is right?" Locate the component that owns the rule in the project's selected architecture. Consume an existing sketch or ADR; use `architect` only if ownership is genuinely unsettled.
-
-### Update GLOSSARY.md inline
-
-When a term is resolved, update `GLOSSARY.md` right there. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
-
-`GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
-
-### Offer ADRs sparingly
-
-Before offering or updating an ADR, read [ADR-FORMAT.md](./ADR-FORMAT.md). Apply its placement and necessity gate first, then its format and completion checks.
-
-## Agent result
-
-For an agent-facing return, load [delivery/1](../implement/references/result-contract.md). Reference the glossary entries and ADRs actually written, or explain a no-op. Keep unresolved terminology or decisions in limits.
-
-## Where this gets invoked
-
-- `/wayfinder`'s **Decision** ticket type invokes this alongside `/grilling` whenever the decision is code-shaped.
+Completion: settled terms or ADRs are written in the repo's layout (or a justified no-op is reported), with unresolved domain questions kept explicit.

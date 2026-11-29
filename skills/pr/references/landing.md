@@ -1,66 +1,38 @@
-# Landing
+# Landing a Pull Request
 
-Load this reference when the user chooses to land a published PR: audit its documents and tests, squash and merge it, update the local base, and clean up the task's local branch and worktrees. Use the expected closing-issue set recorded at publication for issue verification.
+Load only when the user explicitly requests landing/merging a published PR. Landing merges an already-reviewed revision and cleans up local state; it never silently edits code, mutates tests, or pushes unreviewed commits.
 
-## 1. Read the PR state
+## 1. Verify PR state
 
-Re-read the PR with `gh-axi pr view <number> --repo <owner>/<repo> --fields state,isDraft,mergeable,baseRefName,headRefOid,mergeCommit,title,statusCheckRollup`. The rollup in that same read holds the checks for `headRefOid`; read them as [publication](../SKILL.md#4-publish-or-update) describes. A failed command is unavailable verification, not check state.
+Read the PR state (`state`, `isDraft`, `mergeable`, `baseRefName`, `headRefOid`, `mergeCommit`, `title`, `statusCheckRollup`) via `github-cli`.
 
-- Already merged (`state: MERGED`): record `mergeCommit.oid` and continue from step 4 with the steps still missing.
-- Open, not a draft, `mergeable: MERGEABLE`, `headRefOid` equal to the locally verified revision, required checks passing or none configured: continue with step 2.
-- Any other state: report it and stop; nothing was merged.
+- Already merged (`MERGED`): record `mergeCommit.oid` and skip to step 3 for remaining local cleanup.
+- Open, not draft, `MERGEABLE`, `headRefOid` matches the locally reviewed and verified revision, and required checks pass (or none configured): continue to step 2.
+- Any other state (failing/pending checks, unreviewed head SHA, conflicts, draft): report the exact blocker and stop without merging. Do not block synchronously waiting on long remote CI runs unless the user explicitly asked to wait.
 
-Completion: the PR lifecycle, head SHA, base ref, merge commit when present, and check state are recorded.
+## 2. Merge
 
-## 2. Audit documents and tests
+Merge through the GitHub API with the verified `headRefOid` pinned (`sha` field), using the merge method allowed by repository policy and [history.md](history.md) (defaulting to squash when repo policy prefers squash, preserving a clean summary and issue references in the commit title/message).
 
-Skip this step when the task record shows it complete for the verified head. Otherwise list the paths of the PR's complete diff with `git diff --name-only <base>...<verified head>` and run each audit whose condition holds:
+Verify from the merge response (or one readback if ambiguous) that `state` is `MERGED` and record `mergeCommit.oid`.
 
-- **A Markdown file changed:** load `writing-for-agents` and run its [document audit](../../writing-for-agents/references/audit.md) on that diff.
-- **A test was added or modified:** load `testing` and run its [change audit](../../testing/references/audit.md#change-audit) on that diff.
+## 3. Update local base checkout
 
-The landing request authorizes the audit's fixes and their publication. With no fixes, record the audit against the verified head and continue with step 3. With fixes, rerun the checks they affect and load `commit` with the audited scope and **local-only** mode. Push the new head and update the PR through [publication](../SKILL.md#4-publish-or-update), revising the description only where a fix changes one of its claims. Record the audit against the new head, wait for its checks with `gh-axi pr checks <number> --repo <owner>/<repo> --watch`, and return to step 1.
+In the primary checkout, run `git status --short --branch`. If uncommitted changes exist, report them and stop without modifying the checkout. When clean, switch to the base branch, fetch the remote, and fast-forward merge (`git merge --ff-only`). Stop and report if the base diverged.
 
-Completion: each audit that applies has a verdict for every changed Markdown file or test, and the task record names the PR head the audit covers.
+## 4. Clean up task worktrees and branch safely
 
-## 3. Squash and merge
+Check worktrees recorded for this task against `git worktree list`:
 
-Send the merge through the API with the verified head pinned:
+- For each recorded task worktree holding the task branch, inspect `git status --porcelain` inside that worktree **first**.
+- **If clean:** remove it with `git worktree remove -- <path>` (no `--force`).
+- **If dirty (uncommitted or untracked changes):** leave it untouched, report its path and dirty files, and skip branch deletion. Never force-delete uncommitted work.
+- If no worktree holds the task branch, delete the merged branch with `git branch -d <task-branch>` (use `-D` only after confirming the PR's merge commit is on the updated base).
 
-```text
-gh-axi api PUT /repos/<owner>/<repo>/pulls/<number>/merge --input <body.json>
-```
+## 5. Verify issue closure
 
-with body `{"merge_method":"squash","sha":"<verified head>","commit_title":"<PR title> (#N)","commit_message":""}`.
+For each expected closing issue, confirm it closed on merge (closing it only if GitHub did not auto-close it due to repo rules, and reporting its final state).
 
-Read the PR back with the same `pr view` command and record `state`, `mergeCommit.oid`, and `headRefOid`. Perform no local change before this readback.
+For an agent-facing return, use the `Delivery` shape in [agent-results.md](../../writing-for-agents/references/agent-results.md#delivery).
 
-Completion: the readback shows `state: MERGED` with the merge commit SHA recorded.
-
-## 4. Update the base checkout
-
-In the primary checkout, inspect `git status --short --branch`. If there are uncommitted changes, report their paths and stop without changing the checkout. With a clean checkout, switch to the base branch, fetch the base remote, and merge fast-forward only. A diverged base stops here with its state reported.
-
-Completion: the base branch tip equals the remote base tip and the merge commit is reachable from it.
-
-## 5. Remove task worktrees and the local branch
-
-Read the worktrees recorded for this task in the task record, as written during [branch preparation](../../implement/references/delivery.md#prepare-pr-work), and the current `git worktree list`. If no worktrees are recorded, skip removal.
-
-For each recorded worktree, confirm that its path is listed by `git worktree list` with the recorded branch checked out, then run `git worktree remove --force -- <path>` even if it has uncommitted changes. A recorded path that is absent from the list, or that holds a different branch, is reported as stale and left untouched.
-
-Any other worktree holding the task branch stays untouched: report its path, mark the branch `held`, and skip branch deletion.
-
-When no worktree holds the branch, run `git branch -D <task-branch>`.
-
-Completion: every recorded worktree is removed or reported as stale, every other worktree holding the branch is reported, and the branch is `deleted` or `held`.
-
-## 6. Verify issue closure
-
-For each issue in the expected closing set recorded at publication, read its state and report `closed`, `open`, or `unverified`. Close an expected issue that remains open without adding a comment, then read its state back. Issues outside the expected set stay as they are.
-
-Completion: every expected issue has one of the three states recorded.
-
-## Agent result
-
-For an agent-facing return, load [delivery/1](../../implement/references/result-contract.md). Reference the PR, the audit verdicts with any commit they produced, merge commit SHA, base tip, removed and stale worktrees, branch state (`deleted` or `held` with the holding path), and each issue state. A stopped step keeps the merge that exists and lists the local steps still pending.
+Completion: PR is merged with merge SHA recorded, local base is updated (or blocker reported), clean worktrees/branch are removed without discarding dirty work, and closing issues are verified.

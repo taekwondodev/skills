@@ -1,28 +1,26 @@
-# Sizing examples
+# Sizing Examples
 
-Reference for the `Size before routing` step in `dev-cycle`. Each example names the signal that decides the size and the ceremony that size buys. Read it when the table alone does not settle the size.
+Reference for `Size before routing` in [dev-cycle](../SKILL.md). Read when the sizing table alone does not settle the size.
 
 ## Small
 
-- **Changing how one error is handled** (retry becomes suspend, a failure becomes a logged pass-through). Signal: one behavior, reversible, nothing persisted. Route: reproduce, expected line per `testing`, regression test, change, existing suite and build, the user tries it once, inline review.
-- **Moving work between threads, actors, or queues inside one application.** Signal: internal ownership only, no consumer outside the process. Route: same as above. Keep the verdict in the task record; apply the [ADR necessity gate](../../domain-modeling/ADR-FORMAT.md) before creating a separate decision record.
-- **Adjusting a threshold, timeout, or label.** Signal: one value, one file.
+- Changing one error handler (retry to suspend, logged pass-through): one behavior, reversible, nothing persisted.
+- Moving work between internal threads, actors, or queues with no external consumer (apply [ADR-FORMAT.md](../../domain-modeling/ADR-FORMAT.md) before writing an ADR).
+- Adjusting a threshold, timeout, or label in one file.
 
 ## Medium
 
-- **Comparing two implementations of the same behavior** (synchronous versus asynchronous handling, main run loop versus dedicated thread). Signal: an architectural fork with no persisted or external contract. Route: `prototype` both, prove the comparison per [Proportional proof](../../principle-prove-it-works/SKILL.md#proportional-proof), record the verdict in the issue.
-- **One feature touching a few modules** (a new panel control wired through handler and service). Signal: several layers, one bounded context. Route: the medium route, with `to-spec` in the existing issue.
-- **Changing a contract other code in the same repository depends on.** Signal: callers to migrate, all visible. Route: medium plus `blast-radius`.
+- Comparing two implementations of one behavior with no persisted/external contract: use [prototype](../../prototype/SKILL.md) and prove per [Proportional proof](../../principles/references/verification-and-debugging.md#proportional-proof).
+- One feature touching several modules in one bounded context.
+- Changing an internal contract consumed by other modules in the same repository (add [blast-radius](../../blast-radius/SKILL.md)).
 
 ## Large
 
-- **A new bounded context or a persisted format change.** Signal: data on disk or a schema that outlives the process.
-- **A security or trust boundary** (permission model, signing, sandbox).
-- **Work that will not fit one session by construction** (a port, a redesign of the product's shape). Route: `wayfinder`, with the user's explicit agreement first.
+- A new bounded context or persisted format/schema change.
+- A security or trust boundary (permissions, signing, sandbox).
+- Multi-session scope by construction (port, product-shape redesign): route to [wayfinder](../../wayfinder/SKILL.md) after user agreement.
 
-## Signals that do not raise the size
+## Signals that do not raise size
 
-- The change feels architecturally important.
-- The change would benefit from a diagram or an ADR.
-- A verification tool could be built to prove it. The tool is a separate decision, made by the user.
-- The issue tracker already has a long discussion. Length of discussion is not size of change.
+- The change feels architecturally important or has a long issue discussion.
+- A diagram, ADR, or extra verification tool could be built (extra apparatus is a separate user decision).

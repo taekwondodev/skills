@@ -1,36 +1,26 @@
-# Skill mechanics
+# Skill Mechanics
 
-The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill: frontmatter, invocation choice, and router skills. Everything else about writing it is the universal reference in `SKILL.md`.
-
-The skill-authoring workflow must read `writing-for-agents` before creating or editing a skill. This file adds skill-specific mechanics only; it does not override the general writing rules.
+Skill-specific rules for [writing-for-agents](SKILL.md): isolation, invocation tiers, and splitting.
 
 ## Isolation
 
-A skill is complete from its own text plus the explicit procedural inputs it names.
+A skill must stay interpretable in a fresh invocation from its own text plus the explicit inputs it names.
 
-- Reference another skill or document only as an actionable dependency. State when it is loaded and which result this procedure consumes.
-- Keep policy provenance out of the skill. Agent configuration, system prompts, project instruction files, and earlier conversations do not supply missing behavior.
-- Write the required behavior locally when this skill owns it. When another skill owns a procedure, load it and consume its result without restating or defending its policy.
-- A continuity skill may consume a named handoff, transcript, issue, branch, or session-search result only when it defines how to retrieve the artifact and reconcile it with live state. It must not assume the artifact's contents.
-- Review every cross-reference before completion. Keep explicit procedural inputs and remove references that only explain where a rule originated.
+- Link to another skill or reference only as an actionable dependency: state when to load it and what it provides.
+- Keep policy provenance out of the skill. Remove references that only explain where a rule originated.
+- Keep owned behavior local; when another skill owns a procedure, link to it instead of restating it.
+- Continuity skills (`handoff`, `session-pickup`) must state how to retrieve prior artifacts and reconcile them with live state.
 
-Completion criterion: the skill remains interpretable in a fresh invocation, and every external reference has a local trigger and a named result.
+## Invocation tiers
 
-## Invocation
+Balance permanent system-prompt cost against discovery:
 
-Two choices, trading the two loads:
+1. **Always-loaded core (model-invoked):** Omit `disable-model-invocation`. Its `description` stays in every prompt, so reserve this tier for the small core that agents must autonomously discover even outside a router (e.g., `dev-cycle`, `testing`, `code-review`, `github-cli`, `writing-for-agents`). Write concise trigger branches without synonym padding.
+2. **User-invoked workflows (`disable-model-invocation: true`):** Zero permanent prompt cost. Users invoke them directly by name, and routers or other skills still load them directly by relative file path when a branch needs them. Use a crisp one-line human-facing `description`.
+3. **Plain references (not skills):** Shared policies, thematic principles, checklists, and output templates live under `references/` of their owning skill rather than occupying top-level skill slots.
 
-- A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times. That is permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the [context pointer](references/authoring.md#context-pointers) rules apply in full).
-- A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load because you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
+Default new skills to `disable-model-invocation: true` unless autonomous discovery outside the router genuinely justifies permanent prompt overhead on every turn and subagent.
 
-Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
+## Splitting
 
-Shared reference that two user-invoked skills both need can live in neither. With no descriptions, neither can fire the other. Push it to a plain file outside the skill system: external reference any skill can point at.
-
-## Splitting by invocation
-
-The invocation cut of splitting (the sequence cut lives in [When to split](references/authoring.md#when-to-split)): split off a model-invoked skill for either of two reasons. It has a distinct leading word that should trigger it on its own, meaning a trigger word you actually use in your prompts, or another skill must reach it. You pay context load for the new always-loaded description, so that independent reach has to be worth it.
-
-## Router skills
-
-When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
+Split a skill into `SKILL.md` plus `references/*.md` when distinct phases or optional branches would bloat the entrypoint (e.g., charting vs working, opening vs landing, audit vs routine use). Split into a separate top-level skill only when users invoke it independently by name or it owns a distinct domain boundary.

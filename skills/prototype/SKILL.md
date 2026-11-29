@@ -1,23 +1,21 @@
 ---
 name: prototype
-description: Build disposable alternatives to settle a technical or behavioral fork.
+description: Build a small disposable experiment to settle a technical or behavioral fork empirically.
+disable-model-invocation: true
 ---
 
 # Prototype
 
-Use a small disposable experiment when observation can resolve a technical or behavioral fork faster than discussion. A prototype informs a decision. It does not decide product scope or user preference.
+Build a small disposable experiment when running real code resolves a technical or UX fork faster than discussion. A prototype supplies evidence; it does not settle product scope or silently ship as production code. (For parallel independent architecture comparisons, use [arena](../arena/SKILL.md).)
 
 ## Procedure
 
-1. State the question and the observation that would distinguish the candidates.
-2. Define the smallest useful input, output, and verification check.
-3. Build structurally distinct alternatives when the choice is architectural.
-4. Run the same comparison against every candidate.
-5. Record behavior, complexity, failure modes, and measurements.
-6. Return the evidence to the invoking skill without silently retaining prototype code.
+1. State the question and the concrete observation that will distinguish options.
+2. Define the smallest useful input, output, and check.
+3. Build minimal disposable code (distinct implementations if comparing technical approaches).
+4. Run the same check across options and record behavior, complexity, failure modes, and measurements.
+5. Keep prototype code isolated/disposable unless the user explicitly asks to retain it.
 
-Completion: the result states what was learned, what remains undecided, and any retained prototype scope.
+For an agent-facing return, use the `Evidence` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#evidence).
 
-## Agent result
-
-For an agent-facing return, load [evidence/1](../investigation/references/result-contract.md). Include each candidate's outcome against the shared check, evidence locators, retained artifact scope, and the unresolved decision.
+Completion: what was learned, what stays open, and any retained prototype paths are explicitly stated.

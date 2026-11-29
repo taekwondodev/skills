@@ -1,38 +1,34 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec, ticket, or agreed small change, writing tests against its Testing Decisions or acceptance criteria."
+description: Implement an approved spec, ticket, or small change with tests and review.
+disable-model-invocation: true
 ---
 
 # Implement
 
-Implement the approved spec, ticket, or small change. Start only when the user requests implementation, directly or by approving that transition from `dev-cycle`.
+Implement an approved spec, ticket, or agreed change. Start only when the user requests implementation (directly or by approving a transition from `dev-cycle`).
 
-## Establish the contract
+## 1. Establish the contract
 
-Read the approved behavior, acceptance criteria, selected architecture or sketch, and applicable security and compatibility constraints. Use the project's actual components and ownership. Reuse current grounding; a settled design is an input, not a reason to run `architect` again.
+Read the approved behavior, acceptance criteria, architecture sketch (reuse settled designs without re-running `architect`), and security/compatibility constraints.
 
-For a small change without a spec, record the **expected line** as `testing` defines it. Preserve the line in the issue or another durable task artifact before implementation.
+- For a small change without a spec or ticket, state the **expected line** per `testing` in the task notes (no separate artifact required for ad-hoc local fixes).
+- Record the starting commit and review unit. Resolve delivery route and branch state through [delivery.md](../dev-cycle/references/delivery.md) when route or branch is unresolved.
 
-Record the starting commit and the review unit. One independent ticket is one unit; a dependent ticket chain is one unit with a shared starting commit. Resolve the task's delivery route and prepare its branch before editing through [delivery mode and branch preparation](references/delivery.md).
+## 2. Build and verify
 
-## Build and verify
+1. Add or update tests per `testing`. For bug fixes, trace the root cause per [Fix Root Causes](../principles/references/verification-and-debugging.md#fix-root-causes) and verify the regression test fails before applying the fix.
+2. Implement within the selected boundaries, preserving authorization, validation, secure defaults, and secrets handling as you code.
+3. Load specialists only for unresolved gaps: [investigation](../investigation/SKILL.md), [blast-radius](../blast-radius/SKILL.md), [architect](../architect/SKILL.md), [coding-standards](../coding-standards/SKILL.md), or [perf](../perf/SKILL.md). Escalate scope, public contract, or security changes to the user.
+4. Run relevant project checks during edits and the required suite/build at the unit boundary. If touching code guarded by maintained verification in `docs/agents/delivery.md`, run [formal-verification](../formal-verification/SKILL.md) to verify correspondence.
+5. Exercise the changed behavior against the real artifact per [Proportional proof](../principles/references/verification-and-debugging.md#proportional-proof). Report any unavailable or unproven checks explicitly.
 
-1. Write tests at the agreed seams using `testing` when adding or changing tests. For a bug fix, use `principle-fix-root-causes` to guide reproduction and the causal check. Run the regression test red before fixing the owning cause when following the small-change path without a spec or ticket.
-2. Implement within the selected boundaries. Preserve required authorization, validation, secure defaults, and secrets handling while coding; these are not deferred to review.
-3. Load a specialist only for an unresolved need in this step: `investigation` for an unknown cause, `blast-radius` for uncertain consumer impact, `architect` for an unsettled shape or boundary, or `coding-standards` for a dependency or API decision. Consume each specialist's declared result contract and inspect its evidence without requesting a second report. Return scope, contract, and security changes to the user before choosing them.
-4. Reuse the active procedure's workload, pinned behavior, and evidence rather than restarting its router. For a direct performance task without that context, use `perf-issue` or `hillclimb` to establish the realistic workload and measured verdict. For a refactoring, pin behavior and migrate every affected caller against the selected target shape. Run relevant existing project checks during the change, then the required suite and build at the unit boundary. Retain commands, outcomes, checked scope, and retrievable logs. Reuse evidence only while code, inputs, configuration, and toolchain are unchanged; report failed, unavailable, or uncovered checks explicitly. A tooling gap is not permission to install new tools. When the change touches behavior guarded by maintained verification listed in `docs/agents/delivery.md`, use [formal-verification](../formal-verification/SKILL.md) to rerun it and restore correspondence before relying on its result.
-5. Exercise the changed behavior against the real artifact using `principle-prove-it-works` when selecting the proof. Report what was exercised, unavailable, or unproven.
+## 3. Review and stop
 
-Pass current check evidence and applicable project rules to review. Keep settled constraints available while implementing.
+At the unit boundary, run `code-review` against the recorded starting commit and contract (inline for small changes; independent for medium/large). Resolve blocking findings via [closing-pass.md](../code-review/references/closing-pass.md). Record any dismissed smells concisely with their rationale.
 
-## Agent result
+Stop with reviewed changes uncommitted. Load [commit](../commit/SKILL.md) or [pr](../pr/SKILL.md) only when the user requests committing or publishing.
 
-For an agent-facing return, load [delivery/1](references/result-contract.md). Locate the changed artifact or commit and retain the actual checks, review disposition, and unresolved limits. Keep review evidence accessible instead of repeating every finding. For each dismissed smell, add one `delivery/1` check with `outcome: skipped`; its `evidence` identifies the original review artifact and finding, the applicable rule, and the reason. Keep the original review unchanged.
+For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery).
 
-## Complete the unit
-
-Retain check evidence from intermediate slices of a dependent chain. At the completed unit boundary, use `code-review` against the recorded starting commit and approved contract. Load its [result contract](../code-review/references/result-contract.md) to consume the axes, route findings, and apply the gates. For review fixes, follow the [closing procedure](../code-review/references/closing-pass.md).
-
-Stop with the reviewed changes uncommitted. When the user requests a commit, load `commit` with the reviewed scope, verification evidence, issue reference, resolved delivery context, and approved actions. If the user requests PR publication, load `pr` with the same evidence. Ask before dispatching another unit.
-
-Completion: the approved behavior is implemented, the relevant checks passed on the real artifact, the review gate is satisfied, and every changed file is accounted for.
+Completion: approved behavior is implemented, real-artifact checks pass, review gate is met, and all changed files are accounted for.

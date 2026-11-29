@@ -1,16 +1,16 @@
 ---
 name: architect
-description: "Design types, signatures, and module boundaries before code. Use for /architect, 'architect this', 'design this', or work where coding first would lock in the wrong shape."
+description: Design types, signatures, ownership, and module boundaries before writing code.
+disable-model-invocation: true
 ---
 
 # Architect
 
-Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
+Before writing code for an unsettled design, trace every system the change touches and design clear types, signatures, and module boundaries where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching when workarounds repeat.
 
-For a large or contested design, run the **arena** skill instead of sketching alone and adopt its `decision/1` synthesis as the selected shape.
+- When a shape is genuinely contested or ambiguous, sketch two structurally distinct options and record the concrete reason for selecting the winner. Skip inventing a strawman alternative when one clean shape clearly fits the codebase.
+- For a large or high-stakes contested design, run [arena](../arena/SKILL.md) and adopt its synthesis.
 
-Completion: the selected sketch exists as types and signatures a caller can read, and the losing shape has a concrete reason.
+For an agent-facing return, use the `Decision` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#decision).
 
-## Agent result
-
-When returning to another skill or agent, load [decision/1](../arena/references/result-contract.md). Return one decision with the selected shape as `choice`, the criterion that separated it as `reason`, the traced sources as `evidence`, and the losing shape in `alternatives`. Reference the sketch in `artifacts` with role `sketch`. Forward an arena synthesis as is.
+Completion: the selected sketch exists as readable types and signatures (with rejected alternatives explained when compared).

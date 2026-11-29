@@ -1,34 +1,22 @@
-# Closing pass
+# Closing Pass
 
-Each unit gets one full review and, if fixes change the reviewed artifact, one closing pass. The pass checks the full review's blocking findings and the fix diff. A unit reviewed inline closes inline. Fixes stay in the same unit; newly requested behavior starts a new unit.
+Each unit gets one full review and, if fixes change the reviewed artifact, one closing pass checking only the original blockers and the fix diff. Units reviewed inline close inline. New behavior starts a new unit.
 
 ## Assign
 
-Record the unit, the reviewed revision and any uncommitted changes, and when each pass starts and is verified. Carry that record into handoffs so a later session resumes rather than restarts a pass.
-
-Give the closing reviewer the original blocking findings, the diff from the reviewed snapshot to the fixed snapshot, and this reference and the [result contract](result-contract.md).
+Give the closing reviewer the original blocking findings, the diff from reviewed snapshot to fixed snapshot, this file, and [result-contract.md](result-contract.md). Record the pass state in the task record or handoff so resumed sessions do not restart from scratch.
 
 ## Verify
 
-Decide each listed finding closed or open:
-
-- **Spec and Adversarial:** closed when the recorded case or trigger no longer produces the recorded consequence.
+- **Spec / Adversarial:** closed when the recorded trigger/case no longer produces the defect.
 - **Standards:** closed when the cited rule holds on the cited hunk.
+- Admit new findings only on lines touched by the fix that meet the [blocking threshold](result-contract.md#blocking-threshold). Note any issue spotted in untouched code as a nonblocking limit.
+- Run [risk-gate.md](risk-gate.md) only for risks introduced by the fix itself.
+- Return only the checked axes per [result-contract.md](result-contract.md), omitting closed findings.
 
-A different trigger or case is a new finding. Moving the affected code does not close the original finding. Admit a new finding only on lines the fix changed and only if it meets the [blocking threshold](result-contract.md#blocking-threshold). Note a new issue in unchanged, already reviewed code as a nonblocking limit for the user.
+## After the pass and repeated counterexamples
 
-Run the [risk gate](risk-gate.md) only for conditions the fixes introduce. Resolve its [pending claims](risk-gate.md#resolve-pending-claims) within this pass. Report any invalidated prior coverage as a gap.
+- Another review pass on the same unit requires an explicit user request. Prove any post-pass fix with a before/after check. If a blocker remains unresolved, present the remaining limit and recommend: fix further, accept, or revert.
+- **Repeated counterexample:** if a second blocking counterexample hits the same property, stop patching single cases. Choose a structural fix or generated/exhaustive check via [selection.md](../../formal-verification/references/selection.md) and retain confirmed counterexamples as regressions.
 
-Return `review/1` for the axes checked. Report open findings with current evidence and omit closed findings. Merge the gate's disposition under the [result contract](result-contract.md#consumer).
-
-## After the pass
-
-Once the closing pass ends, another review of the unit needs a direct user request. Prove any later fix with a check that fails before it and passes after. If that evidence cannot close a finding, show the user what remains and recommend one action: fix further, accept the limit, or revert the change.
-
-For delivery, retain the review record, any checks run after the pass, and user decisions. Match that evidence to the final diff and flag gaps before claiming readiness.
-
-## Repeated counterexample
-
-At any stage, stop fixing individual cases when a second blocking counterexample to the same property is confirmed. State the property and use [verification selection](../../formal-verification/references/selection.md) to choose evidence for a design that enforces it or a generated or exhaustive check on the real code. If you add the check, retain confirmed counterexamples as named regressions. If neither approach is adequate, ask the user to accept the limit or revert.
-
-Completion: each blocker is closed by verified evidence or decided by the user, and the task record identifies the passes that ran and the final revision they and any later checks cover.
+Completion: every blocker is closed with verified evidence or decided by the user, and the final verified revision is recorded.
