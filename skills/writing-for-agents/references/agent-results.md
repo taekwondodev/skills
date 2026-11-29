@@ -1,33 +1,48 @@
-# Agent results
+# Agent Results
 
-Use this reference when designing a result consumed by another skill or agent. Runtime workers load only their selected result contract. It governs the response, not the format of the underlying deliverable: a requested spec, patch, or diagram stays in its native format.
+Shared structured markdown contracts for skill-to-skill and subagent returns. Keep underlying deliverables (specs, patches, diagrams) in their native format.
 
 ## Consumer boundary
 
-- Agent-facing calls return only the contracted payload. Human-facing calls render a concise answer unless the user requests structured output. A worker returning to a coordinator is agent-facing even when the original request came from a human.
-- Inline skill loading shares context. Produce an intermediate payload only when another procedure needs a result to consume or retain, not as a running commentary.
-- The producing skill's result reference defines the default shape. An explicit caller contract may replace the serialization, but must preserve required evidence, coverage, and decision gates. Report incompatible requirements rather than dropping mandatory information.
+- **Inline skill loading shares context.** Skip intermediate result blocks when executing inline in the same turn unless a later step must retain the record.
+- **Worker to coordinator:** Return the concise structured block below without narration, repeated context, or duplicate summaries.
+- **Human boundary:** Render concise prose unless the user asks for structured output.
+- **Evidence:** Link bulky artifacts by path or URL with the deciding line/observation inline. Never omit blockers, gaps, or unresolved limits.
 
-## Compactness
+## Shared shapes
 
-- Use JSON by default, with short meaningful keys, documented enums, and only the fields the consumer needs. Return one JSON value without fences or surrounding prose. Minification is optional; opaque encodings and positional shorthand need demonstrated benefit before adoption.
-- Carry decisions, actionable findings, evidence anchors, unresolved limits, and required next actions. State each fact once. Derive counts and summaries at the consumer instead of returning them alongside the source data.
-- Preserve every decision-relevant finding. Omit process narration, repeated task context, ceremonial sections, and empty optional fields. Keep required empty collections when they distinguish a checked absence from missing work.
-- Link bulky evidence through a path or URL the receiving worker can access, with the necessary locator and concise observation inline. If access is unavailable, carry the necessary excerpt. A pointer alone is not evidence; a shorter answer is not permission to truncate blockers or hide uncertainty.
+Use the shape that matches the skill's output. Omit empty optional bullets; keep explicit `Limits` or `Open` lines whenever coverage is partial or unavailable.
 
-## Contract ownership
+### Delivery
+Used by `commit`, `pr`, `implement`, `to-spec`, `to-tickets`, `handoff`, `wayfinder`, `domain-modeling`:
+- **Status:** `done` | `blocked` | `partial`
+- **Artifacts:** paths, commits, PR/issue numbers, or URLs produced
+- **Checks:** command or artifact verified -> `pass` | `fail` | `skipped` (with reason)
+- **Next / Decisions:** pending user decisions or next step (if any)
+- **Limits:** gaps, unverified scopes, or skipped checks (or `none`)
 
-Keep the result shape in one reference beside its producing skill; dispatchers and consumers load that same reference. A worker must receive the reference path or its contents in its own context. Do not preload unrelated result families or create a universal envelope full of unused fields.
+### Evidence
+Used by `investigation`, `forensics`, `blast-radius`, `prototype`, `coding-standards`, `formal-verification`:
+- **Status:** `answered` | `partial` | `blocked`
+- **Answer:** direct finding or recommendation
+- **Evidence:** bulleted claims with exact file:line, command output, or commit anchors
+- **Limits:** unread scopes, unavailable runs, or open hypotheses (or `none`)
 
-Each result reference defines:
+### Decision
+Used by `architect`, `arena`, `grilling`:
+- **Status:** `decided` | `open` | `blocked`
+- **Selected:** chosen option and concise rationale (or open frontier questions)
+- **Rejected:** alternative(s) and concrete reason rejected (when compared)
+- **Next:** next phase or checkpoint (if any)
+- **Limits:** unverified assumptions or missing inputs (or `none`)
 
-1. Field types, allowed values, required versus optional fields, and a format version when several consumers share the shape.
-2. Completion, incomplete or unavailable work, and the meaning of empty or omitted values.
-3. How the caller validates, merges, and acts on the result, including user-owned decisions.
-4. Minimal examples for a clean result and important failure or incomplete states.
+### Measurement
+Used by `perf`:
+- **Status:** `improved` | `no-gain` | `inconclusive` | `blocked`
+- **Metric & Baseline:** target metric, baseline value, run count, spread
+- **Candidate:** post-change value, delta, run count, spread, limiter identified
+- **Decision:** `keep` | `revert` | `recheck`
+- **Limits:** validity gaps or environment limits (or `none`)
 
-Add a machine schema when a program consumes the response; keep field definitions there instead of maintaining a second prose schema. A template alone is insufficient when its omissions have no defined meaning.
-
-## Acceptance
-
-Before adoption, check that the caller can choose the next action from the payload, retrieve its evidence, and distinguish clean completion from unperformed work. Parse JSON examples and check links locally.
+### Review
+Uses the axis and gate contract in [code-review/references/result-contract.md](../../code-review/references/result-contract.md).

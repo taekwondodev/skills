@@ -5,19 +5,18 @@ description: Use when reading or changing GitHub resources.
 
 # GitHub CLI
 
-Use [gh-axi](https://github.com/kunchenguid/gh-axi) for GitHub reads and writes.
+Prefer [gh-axi](https://github.com/kunchenguid/gh-axi) for GitHub reads and writes. If `gh-axi` is unavailable or does not support the operation, fall back to standard `gh` (or `gh api`) and note the fallback instead of blocking.
 
 ## Command selection
 
-- Consult the relevant command's help for supported flags.
-- Use `git` for Git operations and `gh auth` for authentication setup or checks.
-- Use `gh-axi api` when a subcommand cannot express the operation.
-- If gh-axi cannot perform the operation, report the limitation and ask before using another GitHub client.
-
-Completion: the command supports the required operation, or an alternative client is approved.
+- Use `git` for local/remote Git operations and `gh auth` for authentication checks.
+- Use `gh-axi api` (or `gh api`) when a subcommand cannot express the operation.
+- Consult `--help` only when a flag is uncertain.
 
 ## Execution
 
-Use the target and authorized action established by the active workflow. Read the relevant context before a write, request complete output, and paginate when needed. Read back the exact target after a mutation. After an ambiguous failure, inspect its state before retrying.
+- Read only the context required before a write; paginate only when results may be truncated.
+- Reuse the write command's response when it already returns the confirmed URL, number, state, or labels. Issue a separate readback only when the write output is ambiguous, fails partially, or omits a required field.
+- After an ambiguous failure, inspect live state before retrying.
 
-Completion: report the target's observed state and any pending effects or unavailable verification.
+Completion: the target's observed state and any pending effects or unavailable checks are reported.

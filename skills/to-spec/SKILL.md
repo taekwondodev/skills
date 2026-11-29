@@ -1,116 +1,62 @@
 ---
 name: to-spec
-description: Turn the current conversation into a spec and publish it to the project issue tracker (no interview, just synthesis of what you've already discussed).
+description: Synthesize an agreed discussion or completed wayfinder map into a specification in the issue tracker.
+disable-model-invocation: true
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user. Just synthesize what you already know. If real gaps remain, read the `grilling` skill (and `domain-modeling` too if the gap is a domain term) for just those gaps, not a full re-interview.
+# To Spec
 
-**This step is user-invoked**: start when the user requests the spec, directly or by approving that transition from `dev-cycle`. A completed investigation alone is not authorization to publish.
+Synthesize already-settled context into a concise specification and publish it to the issue tracker. Do not run a fresh interview; load [grilling](../grilling/SKILL.md) (and [domain-modeling](../domain-modeling/SKILL.md) for domain terms) only for genuine unresolved gaps.
 
-If `docs/agents/issue-tracker.md` or `docs/agents/triage-labels.md` is missing, ask the user to run `/dev-cycle-setup` and stop before publishing.
+Start only when the user requests a spec (directly or by approving a transition from `dev-cycle`). Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
 
-Read `writing-for-agents` before drafting the spec. Its general writing rules govern this document; the spec template below adds only spec-specific structure and the budget per section.
+## Source material
 
-When invoked with an issue reference, first read `docs/agents/issue-tracker.md` and fetch the issue's full body, comments, and labels through the configured tracker. Use that issue as the source material, update the same issue with the completed spec and its label transition, and do not create a duplicate issue for the same request. Read `docs/agents/triage-labels.md` for label rules.
+- **Existing issue:** fetch its full body, comments, and labels; update it in place instead of creating a duplicate.
+- **Completed `wayfinder` map:** read `Decisions so far` plus the body and resolution comment of each closed child ticket.
+- Carry forward settled `architect` sketches, `investigation`/`prototype`/`blast-radius` evidence, and principles that changed actual decisions (such as [Experience First](../principles/references/automation-and-autonomy.md#experience-first) or [Migrate Callers and Converge](../principles/references/migrations-and-concurrency.md#migrate-callers-and-converge)).
 
-When an upstream skill supplies a structured result, load its declared result contract, resolve its artifact references, and read the decision evidence.
+## Budget and grounding
 
-When invoked with a `wayfinder` map whose child tickets are all closed, read the map's Decisions so far and the full body and resolution comment of each closed ticket. That is the source material, not the conversation.
+Aim for ~800 words excluding headings (use section guidelines below as signals to tighten repetition, not excuses to drop acceptance criteria).
 
-## Agent result
+- Use the project's glossary vocabulary and respect existing ADRs.
+- Include **current file-path anchors** (marked as current orientation, not binding layout) where already discovered so `implement` does not re-explore from scratch. Inline short prototype snippets only when they capture a state machine, schema, or type shape more precisely than prose.
+- Apply [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) before creating a separate ADR.
 
-For an agent-facing return, load [delivery/1](../implement/references/result-contract.md). Read back the published spec and labels, then return the verified reference and publication checks. Keep the full spec in the tracker rather than duplicating it in the response.
+## Publish
 
-## Budget
+Publish to the tracker via `github-cli`, replacing `needs-grilling` with `ready-for-agent` (preserving activity label or setting `parked` for new issues per `docs/agents/triage-labels.md`).
 
-A spec is a decision record, not a manual. Aim for 800 words excluding headings, using the section budgets below as review thresholds. When a section grows, remove repetition and link existing rationale or procedures rather than copying them. Keep detail necessary to make requirements, boundaries, and expected behavior unambiguous.
+For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery) without repeating the full spec body.
 
-Exceeding a budget is a signal to review the structure, not proof that the work is oversized. Explain necessary excess rather than deleting an acceptance criterion or creating extra tickets solely to meet a word count.
+## Template
 
-## Evidence and principles
-
-Carry forward the selected `/architect` sketch and any `how`, `why`, `investigation`, or `prototype` evidence that changed a decision. Load `blast-radius` when a contract, data shape, migration, or shared symbol may affect consumers beyond the obvious scope; the confirmed consumers and unproven risks must shape Architecture, Implementation Decisions, Testing Decisions, and Out of Scope.
-
-Load the canonical principle when its trigger fires:
-
-- `principle-experience-first` changes Solution and Out of Scope toward the user outcome rather than implementation convenience.
-- `principle-outcome-oriented-execution` describes the intended end state and keeps temporary migration states from becoming accidental requirements.
-
-Record a principle only where the spec can name the decision it changed. Evidence supports a decision; it does not silently expand product scope.
-
-## Process
-
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use `docs/agents/domain.md`'s glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
-
-2. For code-shaped work with an unsettled structure, use `/architect` to derive types and responsibilities from concrete caller usage and compare viable shapes. Carry its selected sketch and rationale into the spec. Describe the project's actual components; a function or module may be sufficient. Confirm unresolved user-owned architecture decisions before recording them as settled.
-
-3. Sketch out where this will be tested, per `/testing`'s scope. Use the highest existing seam possible; new seams are a real decision, not a default.
-
-4. Write the spec using the template below, check every section against its budget, then publish it to the project issue tracker. Apply the `ready-for-agent` readiness label; no additional triage step is needed. When completing an issue, replace `needs-grilling` with `ready-for-agent`. For a new issue or a missing activity label, use the activity default in `docs/agents/triage-labels.md`.
-
-<spec-template>
-
+```markdown
 ## Problem Statement
-
-The problem that the user is facing, from the user's perspective. Guideline: one paragraph, at most 80 words.
+<1 paragraph, <=80 words from the user's perspective.>
 
 ## Solution
-
-The solution to the problem, from the user's perspective. Guideline: one paragraph, at most 120 words.
+<1 paragraph, <=120 words from the user's perspective.>
 
 ## User Stories
-
-A numbered list of user stories, each in the format:
-
-1. As an <actor>, I want a <feature>, so that <benefit>
-
-Guideline: at most 6 stories. One story per distinct user-visible outcome; stories that restate the same outcome under different conditions collapse into one. Constraints and failure behavior go in Implementation Decisions, not in stories.
+1. As an <actor>, I want <feature>, so that <benefit>
+<!-- <=6 distinct user-visible outcomes -->
 
 ## Architecture
-
-Describe the selected structure using its actual components and responsibilities:
-
-- The caller-facing operations, inputs, and results
-- Which existing components change and which new responsibilities are justified
-- The important dependencies, ownership, and error or security boundaries
-- The concrete reason for the selected shape over viable alternatives, when a choice was needed
-
-Guideline: at most 6 bullets. Include only decisions relevant to this change. Ports, layers, and bounded contexts belong here only when they are part of the selected architecture.
+<!-- <=6 bullets: caller-facing operations, owning components, boundaries, current file-path anchors, and rationale for selected shape -->
 
 ## Implementation Decisions
-
-A list of implementation decisions that were made. This can include:
-
-- The modules that will be built/modified
-- The interfaces of those modules that will be modified
-- Technical clarifications from the developer
-- Schema changes
-- API contracts
-- Specific interactions
-- Dependency additions, if any, with the settled decision and its verified rationale. Use `coding-standards` only when that choice remains unresolved.
-
-Guideline: at most 8 bullets, one decision each. Keep the rationale here or link its existing authoritative record. Before creating a separate ADR, read [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) and apply its necessity gate.
-
-Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
-
-Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts. This is not a working demo, just the important bits.
+<!-- <=8 bullets: interfaces, schemas, contracts, settled dependencies (use coding-standards if unresolved), technical constraints -->
 
 ## Testing Decisions
-
-A list of testing decisions that were made, scoped by `/testing`'s rules. Include:
-
-- Which behavior-owning functions, modules, or types get test coverage, and the expected behavior/values each asserts. `/implement` writes tests against this, not values invented during implementation
-- Prior art for the tests (i.e. similar types of tests in the codebase)
-- Any OWASP-relevant security test called for by `/testing`'s coverage rule
-
-Guideline: at most 6 bullets. Name the behaviors to prove and the seam; list neither test case names nor an apparatus. Leave verification apparatus out of Testing Decisions; `principle-prove-it-works` governs it.
+<!-- <=6 bullets per testing skill: behavior-owning seams, pre-implementation expected behavior/values, prior art, OWASP security checks if applicable; leave apparatus outside -->
 
 ## Out of Scope
-
-The things that are out of scope for this spec. Guideline: at most 5 bullets.
+<!-- <=5 bullets -->
 
 ## Further Notes
+<!-- <=80 words; omit if empty -->
+```
 
-Anything that does not fit above. Guideline: at most 80 words; usually empty.
-
-</spec-template>
+Completion: spec is published (updating the existing issue when applicable) with `ready-for-agent` label applied and verified.

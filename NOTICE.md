@@ -10,47 +10,21 @@ Source: https://github.com/cursor/plugins/tree/main/pstack
 License: MIT, Copyright (c) 2026 Lauren Tan
 (`https://github.com/cursor/plugins/blob/main/pstack/LICENSE`)
 
-The following skills are copies or adaptations of pstack skills:
+The following skills and references are copies or adaptations of pstack skills:
 
 - architect
 - arena
-- benchmark-checklist
 - blast-radius
+- code-review (adversarial pass adapted from interrogate)
 - eval
+- forensics (merged from runtime-forensics and trace-forensics)
 - formal-verification
-- hillclimb
-- how
-- interrogate
-- investigation
-- pause-safely
-- perf-issue
-- principle-boundary-discipline
-- principle-build-the-lever
-- principle-encode-lessons-in-structure
-- principle-exhaust-the-design-space
-- principle-experience-first
-- principle-explain-the-number
-- principle-fix-root-causes
-- principle-foundational-thinking
-- principle-guard-the-context-window
-- principle-laziness-protocol
-- principle-make-operations-idempotent
-- principle-migrate-callers-then-delete-legacy-apis
-- principle-minimize-reader-load
-- principle-model-the-domain
-- principle-never-block-on-the-human
-- principle-outcome-oriented-execution
-- principle-prove-it-works
-- principle-redesign-from-first-principles
-- principle-separate-before-serializing-shared-state
-- principle-sequence-verifiable-units
-- principle-subtract-before-you-add
-- principle-type-system-discipline
-- runtime-forensics
+- handoff (safe-pause mode adapted from pause-safely)
+- investigation (merged from how, why, and investigation)
+- perf (merged from perf-issue, hillclimb, and benchmark-checklist)
+- principles (thematic references consolidated from pstack engineering principles)
 - session-pickup
 - show-me-your-work
-- trace-forensics
-- why
 
 ## mattpocock/skills (Matt Pocock)
 
@@ -99,3 +73,5 @@ The remaining skills in this repository are original to this project:
 - commit
 - dev-cycle
 - dev-cycle-setup
+- github-cli
+- principles (Style Serves Outcomes rule)

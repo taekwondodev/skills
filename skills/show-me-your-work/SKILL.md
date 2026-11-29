@@ -1,34 +1,30 @@
 ---
 name: show-me-your-work
-description: Record decisions, evidence, and results for long or unattended work.
+description: Record a concise decision and evidence log during long-running or unattended work.
+disable-model-invocation: true
 ---
 
 # Show Me Your Work
 
-Keep a reviewable decision trail when work is long-running, autonomous, or likely to be reviewed later. Use a local TSV unless the user asks for a durable repository or issue artifact.
+Keep a lightweight, reviewable decision trail for long-running, autonomous, or experiment-heavy tasks. Default to a local TSV file unless the user requests a committed or tracker artifact.
 
-## Record
+## Format
 
-One row per decision or attempt:
+One tab-separated row per decision or experiment:
 
 ```text
-id\twhat\twhy\tevidence\tresult
+id	what	why	evidence	result
 ```
 
-For measurement work, include hypothesis, change, before, after, tests, and verdict.
+For measurement iterations, include hypothesis, change, before, after, check status, and verdict.
 
 ## Procedure
 
-1. Create the smallest decision log that makes the run auditable.
-2. Append a row when a meaningful choice, hypothesis, or attempt is made.
-3. Link evidence by path, command, issue, or URL. Do not paste large artifacts into the log.
-4. Read the log before making the next dependent decision.
-5. Keep it local by default. Commit it only when the work outlives the session or needs an auditable record.
+1. Create a small local log file and append a row for each meaningful decision, hypothesis, or attempt.
+2. Link bulky outputs by path, command, or URL rather than pasting raw dumps; keep secrets out.
+3. Read prior rows before making dependent choices.
+4. Keep local by default; commit only if the trail must outlive the session.
 
-## Agent result
+For an agent-facing handoff, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery) returning the log path (not a replay of every row).
 
-At an agent-facing handoff, load [delivery/1](../implement/references/result-contract.md). Return the log locator and verification, not a replay of its rows.
-
-## Verification
-
-Every row has a reason, evidence, and result. The log distinguishes decisions from observations. It contains no secrets or unsupported self-reports.
+Completion: each row records reason, linked evidence, and observed result, clearly separating decisions from observations.

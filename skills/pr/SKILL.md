@@ -1,67 +1,45 @@
 ---
 name: pr
-description: Create or update PRs with concise visual explanations, then keep them open or land them.
-argument-hint: "[issue or PR] [base] [draft]"
+description: Create, update, or land pull requests with concise visual explanations.
+disable-model-invocation: true
 ---
 
 # Pull Request
 
-Create or update a GitHub PR when requested. Before GitHub operations, load [github-cli](../github-cli/SKILL.md) for command selection and readback. Read `writing-for-agents` before drafting its title or body.
+Create, update, or land a GitHub PR when requested. Load `github-cli` for GitHub commands and fallback rules. Use plain English without em-dashes in PR titles and bodies.
 
-## 1. Resolve the task and PR
+## 1. Resolve branch, scope, and PR state
 
-Load [delivery mode and branch preparation](../implement/references/delivery.md) to resolve missing route, branch, or issue mapping. Consume existing task evidence and prepare or reuse the source branch when needed; preserve the review starting revision.
+Load [delivery.md](../dev-cycle/references/delivery.md) if route, branch, or issue mapping is unresolved. Inspect `git status --short`, `git log <base>..HEAD`, and `git diff <base>...HEAD` to account for every commit and file entering the PR. Stop on unrelated commits or an empty diff.
 
-Inspect remotes and authenticated GitHub access. Read the associated issues and native development links through `docs/agents/issue-tracker.md`, repository PR templates, and any supplied PR. Resolve the target repository, head repository and branch, and base branch explicitly.
+- Check whether an open PR already exists for the head/base pair (reusing it on updates). Ask if multiple PRs match or if the prior PR was closed/merged.
+- For description-only updates, inspect the existing PR's base/head without committing or pushing.
+- For squash or history-cleanup questions, load [history.md](references/history.md).
 
-Query PRs for that source, including open, closed, and merged states, using `gh-axi pr list --state all`. Use the readback in step 4 to match repository identities as well as head and base branches. Reuse the same open PR on repeated requests. If multiple matches exist, or the relevant PR is closed or merged, ask before choosing a different PR or lifecycle. A lookup failure is not evidence that no PR exists.
+## 2. Verify readiness
 
-For a description-only request, inspect the named PR's published base and head without switching branches, committing, or pushing. Substitute that head for local HEAD below. Stop at the saved draft unless publication was requested.
+Confirm verification and `code-review` cover the complete PR diff. If uncommitted task changes exist and committing is authorized, run [commit](../commit/SKILL.md) in `local-only` mode first; otherwise ask for commit approval. Re-run checks affected by post-review edits via [closing-pass.md](../code-review/references/closing-pass.md).
 
-Completion: the task, intended PR identity, and authorized operations are unambiguous.
+If the user explicitly asked for a doc or test audit before opening the PR, run [writing-for-agents/references/audit.md](../writing-for-agents/references/audit.md) or [testing/references/audit.md](../testing/references/audit.md#change-audit) here before review closes, never silently during landing.
 
-## 2. Verify the complete change
+## 3. Draft the description
 
-Inspect `git status --short`, staged and unstaged changes, untracked files, `git log base..HEAD`, and `git diff base...HEAD`, substituting the resolved base ref. Read the complete diff and enough surrounding code to understand behavior and ownership. Account for every commit and file that would enter the PR. Stop on unrelated scope or an empty task diff.
+Load [description.md](references/description.md) and draft the PR body from the verified diff, issue, and actual checks (preserving any repo PR template and existing human edits on updates).
 
-For a squash request or a history dominated by incremental fixups, load [history guidance](references/history.md) and return a recommendation suited to the repository's merge policy.
-
-Consume the task's verification and review evidence. If that evidence does not cover the complete publication scope, return the gap for verification or review before claiming readiness. If uncommitted task changes remain and committing is authorized, load `commit` with the reviewed scope and **local-only** mode, then consume its verified commit result. Otherwise ask for the missing commit authorization. If no commit is needed, reuse the existing revision. Rerun checks affected by changes after review. For review fixes, use the final-diff evidence required by the [closing procedure](../code-review/references/closing-pass.md).
-
-Completion: the head revision and complete PR diff are reviewed and verified, or draft publication is approved with its unresolved scope and checks. A description-only update reports the existing verification state without triggering implementation.
-
-## 3. Prepare the description
-
-Load [description guidance](references/description.md). Capture the visual as it directs, then fill its skeleton from the verified complete diff, issue, and actual checks. Preserve repository-required sections and human-authored content. Save the proposed body in the task's artifact directory or an available local workspace, outside the commit scope unless the user requests otherwise. Record the destination path for readback and retry.
-
-Use a concise title describing the whole PR. Preserve an existing title and draft state unless changing them is requested. For a new PR, use the requested draft state; otherwise publish ready for review only when the preceding gate is satisfied. Ask when unresolved work makes the intended state unclear.
-
-Reference every covered implementation issue in the body; qualify identifiers for other repositories. For fully resolved issue scope targeting the repository's default branch, use `Closes #N` by default. Use a non-closing reference for partial work, a non-default base, or an explicit user request to keep the issue open after merge. Record the expected closing-issue set from these rules. Resolve conflicting native links, including branch-inherited associations, before publication; ask before changing human-authored links. Leave the issue open while the PR is open; publishing a PR does not complete integration.
-
-Completion: the saved body passes every count in the description guidance's reader check, preserves required content, and carries only supported check and issue claims.
+- Reference every covered implementation issue (use `Closes #N` for fully resolved issues targeting the default branch; non-closing refs for partial work, non-default bases, or when asked to keep open).
+- Keep the issue open until the PR actually merges.
 
 ## 4. Publish or update
 
-When publication and any needed source push are authorized, prepare pending branch links through the tracker adapter and push the intended revision to the explicit source remote and branch without force. Verify that remote ref with `git ls-remote`; reconcile an unexpected remote advance before publishing. Re-query the intended PR after pushing, including after any ambiguous command failure, to avoid duplicate creation.
+1. Push the verified head to the source remote without force.
+2. Create or update the PR via `github-cli` using explicit `--repo`, `--head`, `--base`, `--title`, and `--body-file` (use `--draft` only when requested or when review/checks are incomplete).
+3. Verify the PR URL, head SHA, state, and any available CI check summary from the response (issuing a single view call only if creation/edit output omitted required fields). Keep local check evidence distinct from remote CI.
 
-For a new PR, use `gh-axi pr create --repo <target> --head <qualified-head> --base <base> --title <title> --body-file <path>`, with `--draft` only for the resolved draft state. Qualify a fork's head using the supported CLI/API identity; do not silently fork or guess a destination if the CLI cannot express it. Explicit head selection avoids the CLI's implicit push/fork path. Add reviewers, labels, or other metadata only when requested or required by the repository.
+## 5. Land only if requested
 
-For an update, compare the current body with the last-published draft when available and preserve human edits. Ask when edits conflict or ownership is unclear. Re-read immediately before `gh-axi pr edit <number> --repo <target> --body-file <path>` to reconcile intervening changes, and preserve unrelated metadata. On partial failure, report the pushed ref or created PR that exists and resume only missing authorized operations.
+- If the user asked to **open or update** the PR, stop and return the PR URL, summary, and check status. Do not prompt to land unless the user asked to land.
+- If the user asked to **land** the PR, load [landing.md](references/landing.md).
 
-Read back the exact PR with `gh-axi pr view <number> --repo <target> --fields url,state,isDraft,baseRefName,headRefName,headRefOid,headRepository,title,body,statusCheckRollup`; `url` identifies the base repository and `headRepository.nameWithOwner` the head repository. Verify its URL, lifecycle and draft state, base and head repository/ref pair, head SHA, title, and complete body against the intended PR and saved description. Save the published body for the next update's comparison. An unexpected head change invalidates the old verification claim.
+For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery).
 
-Read back the complete native closing-issue set through the tracker adapter and match it to the expected set, including an empty set. Verify non-closing references in the published body separately. Report unavailable association checks as unverified.
-
-The `statusCheckRollup` from that same readback holds the checks for `headRefOid`: read each entry's `status` and `conclusion` (check runs) or `state` (status contexts). A failed command is unavailable verification, not check state. Match the reported checks to the repository's required gates. Distinguish passing, failing, pending, unavailable, and no configured checks. Keep local test evidence separate from remote CI.
-
-Completion: the intended PR and body are read back, the head revision matches, and actual check states and remaining gates are recorded. Publication never merges, enables auto-merge, or closes an issue directly.
-
-## 5. Choose the next step
-
-After publication, ask through the structured user-question capability whether to keep the PR open or land it. A landing request in the user's message answers the question. For landing, load [landing guidance](references/landing.md) and consume its result. For a kept PR, stop with the publication result.
-
-Completion: the user's choice is recorded and, for landing, the landing result exists.
-
-## Agent result
-
-For an agent-facing return, load [delivery/1](../implement/references/result-contract.md). Reference the PR, head revision, and saved description, with publication checks, remaining limits, and any history recommendation; when landing ran, forward its result. For a human-facing return, give the PR URL, concise change summary, and outstanding checks or decisions, including a warranted squash recommendation.
+Completion: PR state, URL, head SHA, issue links, and check states are verified and reported.

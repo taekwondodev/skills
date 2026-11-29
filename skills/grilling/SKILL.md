@@ -1,99 +1,34 @@
 ---
 name: grilling
-description: Resolve decisions through evidence, investigation, and a structured design tree.
+description: Resolve open decisions through evidence, investigation, and a structured design tree.
+disable-model-invocation: true
 ---
 
 # Grilling
 
-Interview the user until the decision tree is complete and shared understanding is reached. Before asking a question, determine whether it is a fact, a hypothesis, or a decision. Facts belong to tools and investigation. Decisions belong to the user.
+Resolve open user-owned decisions before writing a spec or code. For every apparent question, classify it first:
+- **Fact:** observable from code, docs, tracker, or runtime -> investigate instead of asking.
+- **Hypothesis:** testable with a small probe, prototype, or benchmark -> test when cheaper than asking.
+- **Decision:** changes product behavior, scope, architecture, ownership, contracts, security, or user preference -> ask the user.
 
-This skill resolves open decisions. It does not publish a spec or implement code. It may investigate, prototype, profile, or run read-only forensics before asking questions.
+Scale to task size: a small change usually has zero or one decision. Read relevant ADRs, `GLOSSARY.md`, issues, and prior context first; treat explicit existing decisions as settled unless sources conflict.
 
-Grill only the decisions the work actually opens. A small change usually has zero or one; state it, get the answer, and stop. The size of the ledger follows the size of the change, never the other way round.
+## Design tree and specialists
 
-## Pre-flight
+Track settled decisions, verified facts, open hypotheses, and the current frontier (only decisions whose prerequisites are settled). Load specialists only when needed:
+- [investigation](../investigation/SKILL.md) (how/why/unknown cause), [forensics](../forensics/SKILL.md) (live or trace diagnostics), [prototype](../prototype/SKILL.md) (disposable experiment), [perf](../perf/SKILL.md) (measured performance), [domain-modeling](../domain-modeling/SKILL.md) (glossary/ADRs), or [architect](../architect/SKILL.md) (unsettled boundaries/shapes; note `architect` proceeds within approved scope unless the user requests a sketch checkpoint).
 
-Read the relevant domain context, ADRs, README material, design documents, issue evidence, and current conversation before the first decision round.
+## Asking questions (terminal fast path vs browser)
 
-Treat an explicit, unambiguous decision in these sources as settled. Do not ask it again. If sources conflict, ask about the conflict after presenting the evidence.
-
-## Design tree
-
-Keep a ledger of:
-
-- settled decisions and their source;
-- facts verified by tools;
-- hypotheses still being tested;
-- questions already asked;
-- decisions still at the frontier;
-- capabilities activated and their completion status.
-
-The frontier contains only decisions whose prerequisites are settled. Recompute it after every user answer or investigation result.
-
-## Classify before asking
-
-For every apparent question, classify it first.
-
-### Fact
-
-A fact can be observed from the repository, runtime, tool output, documentation, issue tracker, or another accessible source. Investigate it. Do not ask the user.
-
-### Hypothesis
-
-A hypothesis can be tested with a probe, prototype, benchmark, or forensic artifact. Test it when the result is cheaper and safer than asking.
-
-### Decision
-
-A decision changes product behavior, scope, architecture, ownership, contracts, security, or user preference. Present it through the channel selected under [User questions](#user-questions).
-
-When uncertain, do not silently convert a decision into an agent preference. State the evidence and ask.
-
-## Investigation capabilities
-
-Load only the specialist skill that matches the uncertainty. The specialist owns its procedure; `grilling` owns the trigger and reintegrates its evidence into the design tree. Consume the selected specialist's declared result contract, verify its evidence, and update the ledger directly rather than requesting a prose report.
-
-- Load `how` for current code flow, ownership, layering, and runtime walkthroughs.
-- Load `why` for rationale, historical decisions, regressions, ADRs, and non-obvious constraints.
-- Load `investigation` for a read-only question, unknown cause, or bug reproduction.
-- Load `prototype` when an empirical technical fork is cheaper to test than discuss.
-- Load `runtime-forensics` when the symptom exists in a live process.
-- Load `trace-forensics` when the user supplies an existing profile, trace, snapshot, or spindump.
-- Load `perf-issue` for one measured performance problem.
-- Load `hillclimb` for sustained improvement against a fixed metric and stop predicate.
-
-Completion criterion: the specialist returns sourced evidence, a reproducible observation, or an explicit unresolved uncertainty; the design tree records what changed and recomputes the frontier.
-
-## Architecture escalation
-
-When investigation reveals an unsettled data shape, module boundary, ownership model, dependency direction, public interface, bounded context, or security boundary, activate `architect`.
-
-`architect` grounds the system, creates the sketch, uses `arena` for genuinely contested alternatives, and proceeds without an automatic checkpoint. Ask for a checkpoint only when the user explicitly wants to review the sketch before implementation.
-
-## User questions
-
-Before the first decision round of a grilling phase, run `lavagna check`. On exit 0, load [browser-rounds.md](references/browser-rounds.md) and follow its per-question delta loop for every call of the phase, including replies, text-only questions and confirmation. On any other result, including a missing `lavagna`, use the terminal and show any configuration hint from the check error. Leave conversation identity configuration to the user's environment.
-
-For each terminal decision round, use the available structured user-question capability. If it is unavailable, ask in ordinary chat while preserving the same checkpoint and state that the structured interaction was unavailable.
-
-- Present concrete alternatives as selectable options when the capability supports them.
-- Keep alternatives out of the question text when the capability has a separate options field.
-- Put the most likely current path first, without presenting it as mandatory.
-- Batch independent frontier questions in one structured interaction.
-- Sequence questions when one answer changes the next question.
-- If the user adds context or corrects an assumption, stop the current round and regenerate the affected frontier.
+- **Fast path (1-2 text-only questions):** Ask directly in the terminal using the available structured user-question tool (or concise chat if unavailable) without launching `lavagna`.
+- **Multi-question or visual/interactive rounds:** Run `lavagna check`. On exit 0, load [browser-rounds.md](references/browser-rounds.md) for the phase; otherwise use the terminal.
+- Put the recommended option first without presenting it as mandatory, keep alternatives in the options field, batch independent frontier questions together, and sequence dependent ones. Stop and recompute the frontier whenever user feedback corrects an assumption.
 
 ## Checkpoint and handoff
 
-The grilling session ends only when every reachable branch of the design tree is settled and the user confirms shared understanding.
+- **Normal completion:** When the frontier is empty, recap settled decisions, decisive evidence, rejected options, and open risks. Confirm with the user (or via `lavagna` confirmation + `lavagna close`). Report the recommended next phase and stop; do not auto-start `to-spec` or `implement`.
+- **Open-frontier handoff to `wayfinder`:** When breadth-first grilling reveals genuine multi-session fog that stays open, pause cleanly and hand the design tree to [wayfinder](../wayfinder/SKILL.md) to chart decision tickets.
 
-Use the recap to obtain confirmation. In the browser, follow [Confirmation](references/browser-rounds.md#7-confirmation). In the terminal, summarize the decisions, decisive evidence, rejected alternatives, principles that changed choices, and unresolved risks, then ask whether the user agrees or wants corrections. Process corrections before asking for confirmation again.
+For an agent-facing return, use the `Decision` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#decision).
 
-After confirmation and any required browser closure, give the user only the recommended next phase and its completion criterion. For an agent-facing handoff, return only the result contract below.
-
-Do not start any other skill automatically. The user invokes the next step.
-
-Completion: the frontier is empty, every question asked was a user-owned decision, hypotheses are marked confirmed, rejected, or unresolved, and the handoff names the next completion criterion.
-
-## Agent result
-
-For a return to another skill, load [decision/1](../arena/references/result-contract.md). Carry settled decisions and the next completion criterion; unresolved user choices remain limits.
+Completion: either the frontier is empty and confirmed, or remaining open frontier branches are explicitly handed off to `wayfinder`.

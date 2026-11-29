@@ -1,26 +1,17 @@
 ---
 name: capture-issue
-description: Capture a new issue quickly when the idea should be recorded now and explored later.
+description: Record a new idea or bug quickly as a parked issue without expanding its scope.
 disable-model-invocation: true
 ---
 
 # Capture Issue
 
-Create a new issue from the user's current request. This is a parked capture, not a specification or an implementation ticket.
-
-Read `writing-for-agents` before writing the issue title or body. Keep the result minimal: synthesize a concise title and minimally clean the user's text without adding requirements, acceptance criteria, architecture, testing decisions, or scope claims.
-
-Read `docs/agents/issue-tracker.md` for issue-creation operations and `docs/agents/triage-labels.md` for label rules. If either document is missing, tell the user to run `dev-cycle-setup` and stop without publishing.
-
-## Agent result
-
-For an agent-facing return, load [delivery/1](../implement/references/result-contract.md). Return the created issue reference after reading back its body and labels. The receipt records capture only, not readiness for implementation.
+Create a minimal parked issue from the user's current request without expanding scope, adding requirements, or exploring the codebase.
 
 ## Process
 
-1. Read the user's request as the only source material. Do not explore the repository or ask design questions.
-2. Classify the request as exactly one category: `bug` or `enhancement`.
-3. If the category is ambiguous, ask one focused classification question before publishing. Do not ask any other question in this skill.
-4. Create a new issue in the configured tracker with the concise title and minimally cleaned body.
-5. Apply the category label, the `needs-grilling` readiness label, and the `parked` activity label.
-6. Return the created issue through the agent result contract, or report it concisely to the human, and stop.
+1. Use only the user's request as source material. Write a concise plain-English title and minimally cleaned body (no em-dashes, no invented acceptance criteria or architecture).
+2. Classify as exactly one category: `bug` or `enhancement`. Ask one focused question only if the category is ambiguous.
+3. Confirm `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist (if missing, tell the user to run `/dev-cycle-setup` and stop).
+4. Create the issue via `github-cli` with labels `<category>`, `needs-grilling`, and `parked`.
+5. Report the created issue number and URL concisely and stop.

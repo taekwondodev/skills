@@ -1,23 +1,19 @@
 ---
 name: session-pickup
-description: Resume prior development work from its artifacts and live repository state.
+description: Resume prior development work after reconciling its handoff with live repository state.
+disable-model-invocation: true
 ---
 
 # Session Pickup
 
-Resume work from a prior session, agent, transcript, branch, issue, or handoff. Trust current artifacts and repository state over a stale summary.
+Resume work from a prior handoff, issue, branch, or transcript. Trust live repository state over stale summaries.
 
 ## Procedure
 
-1. Locate and read the handoff, issue, plan, transcript, branch, and current task. When given a structured receipt, resolve its artifact references and read the source material instead of treating the receipt as the handoff.
-2. Before executing project operations, identify the working copy holding the prior work, including its uncommitted, untracked, and ignored files. If it is not the current one, continue there through the environment's mechanism; if none exists, state the limit and the required recovery before proceeding. Transferring changes is a separate recovery decision. In that working copy, inspect git status, diff, recent commits, tests, and generated artifacts.
-3. Reconcile the prior summary with the current repository. Surface contradictions and check that the next action still applies.
-4. Recover settled decisions, open questions, applicable principles, and the next completion criterion.
-5. Confirm the task identity before continuing. Use `new task` when the requested work is different.
-6. Resume the owning skill or route through `dev-cycle`.
+1. **Locate and read the primary continuation artifact** (typically `HANDOFF.md`, referenced issue, or named transcript). Read only additional artifacts listed in `required_inputs` or directly relevant to the next action.
+2. **Verify the working copy:** Confirm you are in the workspace holding the prior work (including uncommitted/untracked files); if it lives in another path/worktree, switch or report the required recovery before editing. Inspect `git status --short --branch`, relevant diffs, and recent commits.
+3. **Reconcile and confirm:** Compare handoff claims against live state, flag any stale evidence or contradictions, confirm the task identity and authorization limits, and load the owning skill or `dev-cycle` to execute `next_action`.
 
-Completion: no work is claimed complete from a handoff alone, and stale or missing context is explicit.
+For an agent-facing recovery return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery) (if continuing immediately into the next phase, return that phase's result instead).
 
-## Agent result
-
-For an agent-facing context-recovery return, load [delivery/1](../implement/references/result-contract.md). Reference the reconciled sources, retain stale or missing evidence as limits, and give the next action and completion criterion. If the requested work continues into another phase, return that phase's result instead of an intermediate report.
+Completion: live repo state is reconciled with the handoff, stale claims are flagged, and no prior step is assumed done without evidence.
