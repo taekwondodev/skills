@@ -3,7 +3,7 @@
 My collection of agent skills, organized in a 3-layer architecture to keep permanent system-prompt overhead minimal:
 
 1. **Always-loaded core (5 skills):** Auto-discovered on every turn (`dev-cycle`, `testing`, `code-review`, `github-cli`, `writing-for-agents`).
-2. **User-invoked workflows (25 skills, `disable-model-invocation: true`):** Zero permanent prompt cost; invoked directly by `/name` or loaded by relative path from `dev-cycle`.
+2. **User-invoked workflows (24 skills, `disable-model-invocation: true`):** Zero permanent prompt cost; invoked directly by `/name` or loaded by relative path from `dev-cycle`.
 3. **Plain references:** Thematic engineering principles, checklists, delivery rules, and shared output contracts loaded strictly on demand.
 
 This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NOTICE.md) for upstream attributions.
@@ -39,7 +39,6 @@ This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NO
 | --- | --- |
 | [implement](skills/implement/SKILL.md) | Implement an approved spec, ticket, or small change with tests and review. |
 | [coding-standards](skills/coding-standards/SKILL.md) | Resolve coding-policy, dependency, or external API choices from verified evidence. |
-| [formal-verification](skills/formal-verification/SKILL.md) | Build or maintain a formal check or model for a selected property and proof scope. |
 | [blast-radius](skills/blast-radius/SKILL.md) | Trace affected callers, consumers, and contracts beyond the immediate diff. |
 | [commit](skills/commit/SKILL.md) | Create scoped commits and perform authorized direct delivery. |
 | [pr](skills/pr/SKILL.md) | Create, update, or land pull requests with concise visual explanations. |

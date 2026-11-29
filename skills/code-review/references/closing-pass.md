@@ -21,6 +21,6 @@ Validate the closing-pass return with `python3 scripts/review_gate.py verify --i
 ## After the pass and repeated counterexamples
 
 - Another review pass on the same unit requires an explicit user request. Prove any post-pass fix with a before/after check. If a blocker remains unresolved, present the remaining limit and recommend: fix further, accept, or revert.
-- **Repeated counterexample:** if a second blocking counterexample hits the same property, stop patching single cases. Choose a structural fix or generated/exhaustive check via [selection.md](../../formal-verification/references/selection.md) and retain confirmed counterexamples as regressions.
+- **Repeated counterexample:** if a second blocking counterexample hits the same property, stop patching single cases. Choose a structural fix or generated/exhaustive check per [testing](../../testing/SKILL.md#proportion-and-tooling) and retain confirmed counterexamples as regressions.
 
 Completion: every blocker is closed with verified evidence or decided by the user, and the final verified revision is recorded in `receipt.json`.

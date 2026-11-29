@@ -20,7 +20,7 @@ Read the approved behavior, acceptance criteria, architecture sketch (reuse sett
 1. Add or update tests per `testing`. For bug fixes, trace the root cause per [Fix Root Causes](../principles/references/verification-and-debugging.md#fix-root-causes) and verify the regression test fails before applying the fix.
 2. Implement within the selected boundaries, preserving authorization, validation, secure defaults, and secrets handling as you code.
 3. Load specialists only for unresolved gaps: [investigation](../investigation/SKILL.md), [blast-radius](../blast-radius/SKILL.md), [architect](../architect/SKILL.md), [coding-standards](../coding-standards/SKILL.md), or [perf](../perf/SKILL.md). Escalate scope, public contract, or security changes to the user.
-4. Run relevant project checks during edits and the required suite/build at the unit boundary. If touching code guarded by maintained verification in `docs/agents/delivery.md`, run [formal-verification](../formal-verification/SKILL.md) to verify correspondence.
+4. Run relevant project checks during edits and the required suite/build at the unit boundary.
 5. Exercise the changed behavior against the real artifact per [Proportional proof](../principles/references/verification-and-debugging.md#proportional-proof). Report any unavailable or unproven checks explicitly.
 
 ## 3. Review and stop

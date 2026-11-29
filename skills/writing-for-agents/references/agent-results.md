@@ -22,7 +22,7 @@ Used by `commit`, `pr`, `implement`, `to-spec`, `to-tickets`, `handoff`, `wayfin
 - **Limits:** gaps, unverified scopes, or skipped checks (or `none`)
 
 ### Evidence
-Used by `investigation`, `forensics`, `blast-radius`, `prototype`, `coding-standards`, `formal-verification`:
+Used by `investigation`, `forensics`, `blast-radius`, `prototype`, `coding-standards`:
 - **Status:** `answered` | `partial` | `blocked`
 - **Answer:** direct finding or recommendation
 - **Evidence:** bulleted claims with exact file:line, command output, or commit anchors

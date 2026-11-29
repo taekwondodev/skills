@@ -18,7 +18,6 @@ The following skills and references are copies or adaptations of pstack skills:
 - code-review (adversarial pass adapted from interrogate)
 - eval
 - forensics (merged from runtime-forensics and trace-forensics)
-- formal-verification
 - handoff (safe-pause mode adapted from pause-safely)
 - investigation (merged from how, why, and investigation)
 - perf (merged from perf-issue, hillclimb, and benchmark-checklist)
