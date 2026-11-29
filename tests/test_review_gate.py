@@ -1,0 +1,247 @@
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "code-review" / "scripts" / "review_gate.py"
+
+
+class ReviewGateTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.repo = self.root / "repo"
+        self.state_dir = self.root / "state"
+        self.repo.mkdir()
+        self._git("init", "-b", "main")
+        self._git("config", "user.email", "test@example.com")
+        self._git("config", "user.name", "Test User")
+        (self.repo / "src").mkdir()
+        (self.repo / "src" / "app.py").write_text("def greet():\n    return 'hi'\n", encoding="utf-8")
+        self._git("add", ".")
+        self._git("commit", "-m", "init")
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _git(self, *args: str) -> str:
+        proc = subprocess.run(["git", *args], cwd=self.repo, capture_output=True, text=True, check=True)
+        return proc.stdout
+
+    def _run(self, *args: str, stdin_text: str | None = None) -> subprocess.CompletedProcess[str]:
+        env = {**os.environ, "CODE_REVIEW_STATE_DIR": str(self.state_dir)}
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), *args],
+            cwd=self.repo,
+            env=env,
+            input=stdin_text,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_pin_rejects_empty_diff_and_invalid_base(self) -> None:
+        empty = self._run("pin", "--base", "main")
+        self.assertNotEqual(empty.returncode, 0)
+        self.assertIn("Empty diff", empty.stderr)
+
+        bad = self._run("pin", "--base", "does-not-exist")
+        self.assertNotEqual(bad.returncode, 0)
+
+    def test_tree_hash_survives_commit_and_breaks_on_post_review_edit(self) -> None:
+        (self.repo / "src" / "app.py").write_text("def greet():\n    return 'hello'\n", encoding="utf-8")
+        (self.repo / "src" / "extra.py").write_text("VALUE = 1\n", encoding="utf-8")
+
+        pinned = self._run("pin", "--base", "main")
+        self.assertEqual(pinned.returncode, 0, pinned.stderr)
+        manifest = json.loads(pinned.stdout)
+        self.assertTrue(manifest["fast_path_eligible"])
+        self.assertEqual(manifest["required_axes"], ["standards", "spec"])
+
+        review_md = (
+            "### standards\n"
+            "- **Coverage:** complete\n"
+            "- **Limits:** none\n"
+            "- **Findings:** none\n\n"
+            "### spec\n"
+            "- **Coverage:** complete\n"
+            "- **Limits:** none\n"
+            "- **Findings:** none\n"
+        )
+        verified = self._run("verify", "--input", "-", stdin_text=review_md)
+        self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+        self.assertEqual(self._run("check-receipt").returncode, 0)
+
+        # Committing the exact reviewed tree (including previously untracked file) keeps receipt valid
+        self._git("add", ".")
+        self._git("commit", "-m", "reviewed change")
+        self.assertEqual(self._run("check-receipt").returncode, 0)
+
+        # Editing 1 byte after review invalidates the receipt
+        (self.repo / "src" / "extra.py").write_text("VALUE = 2\n", encoding="utf-8")
+        check = self._run("check-receipt")
+        self.assertEqual(check.returncode, 1)
+        self.assertIn("changed after review", check.stderr)
+
+    def test_risk_triggers_and_repo_overrides(self) -> None:
+        (self.repo / "src" / "auth").mkdir()
+        (self.repo / "src" / "auth" / "login.py").write_text("import threading\nLOCK = threading.Lock()\n", encoding="utf-8")
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs" / "notes.md").write_text("Mentioning Mutex and eval() in docs only.\n", encoding="utf-8")
+
+        pinned = self._run("pin", "--base", "main")
+        self.assertEqual(pinned.returncode, 0, pinned.stderr)
+        manifest = json.loads(pinned.stdout)
+        rules = {item["rule"] for item in manifest["triggered_rules"]}
+        self.assertIn("security_path", rules)
+        self.assertIn("concurrency_pattern", rules)
+        self.assertNotIn("dangerous_exec_pattern", rules)  # doc-only .md must not trigger diff pattern
+        self.assertFalse(manifest["fast_path_eligible"])
+        self.assertEqual(manifest["required_axes"], ["standards", "spec", "adversarial"])
+
+        # Repo override ignores security_path and concurrency_pattern, adds custom billing rule
+        (self.repo / "docs" / "agents").mkdir(parents=True)
+        (self.repo / "docs" / "agents" / "review-rules.json").write_text(
+            json.dumps(
+                {
+                    "ignore_rules": ["security_path", "concurrency_pattern"],
+                    "add_path_rules": [{"id": "billing_rule", "pattern": r"billing\.py$"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (self.repo / "src" / "billing.py").write_text("CHARGE = 10\n", encoding="utf-8")
+        pinned2 = self._run("pin", "--base", "main")
+        manifest2 = json.loads(pinned2.stdout)
+        rules2 = {item["rule"] for item in manifest2["triggered_rules"]}
+        self.assertEqual(rules2, {"billing_rule"})
+
+    def test_layer0_checks_run_cache_and_fail(self) -> None:
+        counter = self.root / "counter.txt"
+        cmd = f"{sys.executable} -c \"from pathlib import Path; p=Path('{counter}'); p.write_text(str(int(p.read_text())+1 if p.exists() else 1))\""
+        (self.repo / "src" / "app.py").write_text("def greet():\n    return 'v2'\n", encoding="utf-8")
+
+        p1 = self._run("pin", "--base", "main", "--check", cmd)
+        self.assertEqual(p1.returncode, 0, p1.stderr)
+        m1 = json.loads(p1.stdout)
+        self.assertEqual(m1["layer0_status"], "pass")
+        self.assertFalse(m1["layer0_checks"][0]["cached"])
+        self.assertEqual(counter.read_text(), "1")
+
+        # Same tree_hash reuses cached check without re-executing
+        p2 = self._run("pin", "--base", "main", "--check", cmd)
+        m2 = json.loads(p2.stdout)
+        self.assertTrue(m2["layer0_checks"][0]["cached"])
+        self.assertEqual(counter.read_text(), "1")
+
+        # Failing Layer 0 check exits 2
+        fail = self._run("pin", "--base", "main", "--check", f"{sys.executable} -c 'import sys; sys.exit(1)'")
+        self.assertEqual(fail.returncode, 2)
+        self.assertEqual(json.loads(fail.stdout)["layer0_status"], "fail")
+
+    def test_verify_enforces_downgrade_blockers_anchors_and_ac_matrix(self) -> None:
+        (self.repo / "src" / "auth").mkdir()
+        (self.repo / "src" / "auth" / "token.py").write_text("def check(exp, now):\n    return exp > now\n", encoding="utf-8")
+        (self.repo / "tests").mkdir()
+        (self.repo / "tests" / "test_token.py").write_text("def test_expired():\n    assert True\n", encoding="utf-8")
+        spec_file = self.root / "spec.md"
+        spec_file.write_text("- AC-1: Reject expired tokens\n- AC-2: Accept valid tokens\n", encoding="utf-8")
+
+        self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
+
+        # 1. Fails when adversarial skipped without citing test, AC-2 missing, bad line anchor, and blocking finding
+        bad_review = (
+            "### standards\n"
+            "- **Coverage:** complete\n"
+            "- **Limits:** none\n"
+            "- **Findings:**\n"
+            "  - [hard] `src/auth/token.py:99` -> Fake out-of-range line | **Evidence:** test | **Action:** fix\n\n"
+            "### spec\n"
+            "- **Coverage:** complete\n"
+            "- **Limits:** none\n"
+            "| AC-1 | verified | `src/auth/token.py:2` |\n"
+            "- **Findings:** none\n\n"
+            "### adversarial\n"
+            "- **Coverage:** skipped\n"
+            "- **Limits:** Looks fine to me.\n"
+            "- **Findings:** none\n"
+        )
+        res_bad = self._run("verify", "--input", "-", "--spec", str(spec_file), stdin_text=bad_review)
+        self.assertEqual(res_bad.returncode, 1)
+        errs = "\n".join(json.loads(res_bad.stdout)["errors"])
+        self.assertIn("blocking finding", errs)
+        self.assertIn("out of range", errs)
+        self.assertIn("AC-2", errs)
+        self.assertIn("passing test/check", errs)
+
+        # 2. Passes when all ACs anchored, zero blockers, and adversarial skip cites real passing test
+        good_review = (
+            "### standards\n"
+            "- **Coverage:** complete\n"
+            "- **Limits:** none\n"
+            "- **Findings:** none\n\n"
+            "### spec\n"
+            "- **Coverage:** complete\n"
+            "- **Limits:** none\n"
+            "| AC-1 | verified | `src/auth/token.py:2` | `tests/test_token.py:1` |\n"
+            "| AC-2 | verified | `src/auth/token.py:2` | `tests/test_token.py:2` |\n"
+            "- **Findings:** none\n\n"
+            "### adversarial\n"
+            "- **Coverage:** skipped\n"
+            "- **Limits:** Covered by passing `tests/test_token.py:1` exercising expired token path.\n"
+            "- **Findings:** none\n"
+        )
+        res_good = self._run("verify", "--input", "-", "--spec", str(spec_file), stdin_text=good_review)
+        self.assertEqual(res_good.returncode, 0, res_good.stdout)
+
+    def test_design_mode_and_fix_diff(self) -> None:
+        doc = self.repo / "design.md"
+        doc.write_text("# Design\nInitial draft\n", encoding="utf-8")
+        p_design = self._run("pin", "--mode", "design", "--target", "design.md")
+        self.assertEqual(p_design.returncode, 0, p_design.stderr)
+        self.assertEqual(json.loads(p_design.stdout)["mode"], "design")
+
+        # Test fix-diff on uncommitted edits (both previously changed and newly touched file)
+        (self.repo / "src" / "app.py").write_text("def greet():\n    return 'v1'\n", encoding="utf-8")
+        self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
+
+        (self.repo / "src" / "app.py").write_text("def greet():\n    return 'v1-fixed'\n", encoding="utf-8")
+        (self.repo / "src" / "new_fix.py").write_text("FIXED = True\n", encoding="utf-8")
+        fdiff = self._run("fix-diff")
+        self.assertEqual(fdiff.returncode, 0, fdiff.stderr)
+        self.assertIn("-    return 'v1'", fdiff.stdout)
+        self.assertIn("+    return 'v1-fixed'", fdiff.stdout)
+        self.assertIn("+FIXED = True", fdiff.stdout)
+
+    def test_waiver_and_closing_pass_refresh_receipt(self) -> None:
+        (self.repo / "src" / "auth").mkdir()
+        (self.repo / "src" / "auth" / "guard.py").write_text("ALLOW = True\n", encoding="utf-8")
+        self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
+
+        # User waiver allows skipping mechanically triggered adversarial axis
+        waived_review = (
+            "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### spec\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### adversarial\n- **Coverage:** skipped\n- **Limits:** User waived for prototype.\n- **Findings:** none\n"
+        )
+        res = self._run("verify", "--input", "-", "--waiver", "adversarial:user approved prototype", stdin_text=waived_review)
+        self.assertEqual(res.returncode, 0, res.stdout)
+        self.assertEqual(self._run("check-receipt").returncode, 0)
+
+        # Fix edit invalidates old receipt; re-pin + verify --closing-pass restores passing receipt
+        (self.repo / "src" / "auth" / "guard.py").write_text("ALLOW = False\n", encoding="utf-8")
+        self.assertEqual(self._run("check-receipt").returncode, 1)
+        self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
+
+        closing_md = "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n"
+        res_close = self._run("verify", "--input", "-", "--closing-pass", stdin_text=closing_md)
+        self.assertEqual(res_close.returncode, 0, res_close.stdout)
+        self.assertEqual(self._run("check-receipt").returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

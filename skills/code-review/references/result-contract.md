@@ -10,6 +10,7 @@ Return one section per assigned axis (`standards`, `spec`, `adversarial`). Each 
 - **Limits:** gaps, skip rationale (with revision/diff identity), or nonblocking notes (required whenever coverage is not `complete`; `none` otherwise)
 - **Findings:** bulleted list (or `none`). Each finding includes:
   - `[class]` `at` -> `claim` | **Evidence:** concrete anchor/rule/output | **Action:** required fix or option (required for blocking classes)
+- **Spec AC traceability (only when the contract lists numbered `AC-N` criteria):** inside `### spec`, add one table row per criterion: `| AC-1 | verified / missing / partial | path:line | test_path:line |`.
 
 | Axis | Allowed classes | Blocking classes |
 |---|---|---|
@@ -31,6 +32,12 @@ Return one section per assigned axis (`standards`, `spec`, `adversarial`). Each 
 - **Limits:** none
 - **Findings:**
   - [hard] `src/auth.ts:42` -> Missing expiry check | **Evidence:** Auth spec requires rejecting `exp < now`; line 42 checks signature only | **Action:** Reject `exp <= now` and add regression test
+
+### spec
+- **Coverage:** complete
+- **Limits:** none
+| AC-1 | verified | `src/auth.ts:42` | `tests/auth.test.ts:18` |
+- **Findings:** none
 
 ### adversarial
 - **Coverage:** skipped
