@@ -8,19 +8,14 @@ Decides whether independent Adversarial review is needed based on failure reach,
 2. **Classify significance:**
    - **Significant:** normal use reaches it and its impact touches stored data, external systems, outlives the run, or needs repair beyond a code fix; OR any security breach or irreversible data loss under any trigger.
    - **Not significant:** local, reversible, or display-only failures. Do not require Adversarial review.
-3. **Match against current evidence** (including maintained verification in `docs/agents/delivery.md`). Evidence counts only when it exercises the changed condition and corresponds to current code per [formal-verification](../../formal-verification/SKILL.md#3-maintain-correspondence).
+3. **Match against current evidence.** Evidence counts only when it exercises the changed condition and matches current code. When `docs/agents/delivery.md` registers a maintained check for covered code, verify correspondence per [formal-verification](../../formal-verification/SKILL.md#3-maintain-correspondence).
 4. **Pick the cheapest closure for each significant failure:**
    - Covered by current evidence -> cite it and skip Adversarial review.
    - Open domain property (parsers, state machines, event orderings) -> require a property/exhaustive check.
-   - Settled by a runnable probe -> run the probe and record its output.
+   - Settled by a runnable probe -> run it if executing directly; otherwise name the exact probe as a pending limit for the coordinator.
    - Otherwise -> require [adversarial.md](adversarial.md) with explicit claims to challenge.
 
 Skip independent Adversarial review when no failure is significant or current evidence covers all of them. Ignore diff size alone, gut feel, or unchecked tool presence.
-
-### Key edge cases
-- **Crafted permissions bypass:** significant despite non-normal trigger; requires evidence covering that path.
-- **External file format change:** probe named importers if runnable; otherwise run independent adversarial inspection.
-- **Stale passing proof from prior code:** treat as unverified until correspondence is confirmed.
 
 ## Return and resolve
 
