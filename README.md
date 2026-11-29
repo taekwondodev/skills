@@ -14,7 +14,7 @@ This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NO
 | --- | --- |
 | [dev-cycle](skills/dev-cycle/SKILL.md) | Route development tasks by size and mode through planning, implementation, verification, and delivery. |
 | [testing](skills/testing/SKILL.md) | Testing strategy, expected-value sourcing, test boundaries, flaky test diagnosis, and test suite audits. |
-| [code-review](skills/code-review/SKILL.md) | Review diffs and designs for standards, spec fidelity, and adversarial risks without repeating verified checks. |
+| [code-review](skills/code-review/SKILL.md) | Review diffs and designs for standards, spec fidelity, and adversarial risks. |
 | [github-cli](skills/github-cli/SKILL.md) | Perform GitHub operations with `gh-axi` (falling back to `gh` when unavailable). |
 | [writing-for-agents](skills/writing-for-agents/SKILL.md) | Write or audit agent-facing documents, skills, project instructions, ADRs, specs, tickets, and briefs. |
 
