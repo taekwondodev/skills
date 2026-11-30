@@ -3,7 +3,7 @@
 My collection of agent skills, organized in a 3-layer architecture to keep permanent system-prompt overhead minimal:
 
 1. **Always-loaded core (5 skills):** Auto-discovered on every turn (`dev-cycle`, `testing`, `code-review`, `github-cli`, `writing-for-agents`).
-2. **User-invoked workflows (24 skills, `disable-model-invocation: true`):** Zero permanent prompt cost; invoked directly by `/name` or loaded by relative path from `dev-cycle`.
+2. **User-invoked workflows (23 skills, `disable-model-invocation: true`):** Zero permanent prompt cost; invoked directly by `/name` or loaded by relative path from `dev-cycle`.
 3. **Plain references:** Thematic engineering principles, checklists, delivery rules, and shared output contracts loaded strictly on demand.
 
 This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NOTICE.md) for upstream attributions.
@@ -60,4 +60,3 @@ This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NO
 | [session-pickup](skills/session-pickup/SKILL.md) | Resume prior development work after reconciling its handoff with live repository state. |
 | [show-me-your-work](skills/show-me-your-work/SKILL.md) | Record a concise decision and evidence log during long-running or unattended work. |
 | [eval](skills/eval/SKILL.md) | Test a skill change blind with organic tasks, parallel candidates, and one judge. |
-| [retro](skills/retro/SKILL.md) | Review a coding session and propose ranked improvements to project context, checks, docs, and skills. |
