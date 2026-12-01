@@ -6,12 +6,13 @@ disable-model-invocation: true
 
 # Grilling
 
-Resolve open user-owned decisions before writing a spec or code. For every apparent question, classify it first:
+Resolve open user-owned decisions before writing a spec or code. For every apparent question, classify it first per [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human):
 - **Fact:** observable from code, docs, tracker, or runtime -> investigate instead of asking.
 - **Hypothesis:** testable with a small probe, prototype, or benchmark -> test when cheaper than asking.
-- **Decision:** changes product behavior, scope, architecture, ownership, contracts, security, or user preference -> ask the user.
+- **Dominant technical choice:** architecture, ownership, or internal-contract choice with one clearly superior option -> decide and disclose in the recap instead of asking or inventing strawman alternatives.
+- **User-owned decision:** genuine product, UX, or scope tradeoff without a dominant winner, or an unsettled high-cost/irreversible boundary -> ask the user.
 
-Scale to task size: a small change usually has zero or one decision. Read relevant ADRs, `GLOSSARY.md`, issues, and prior context first; treat explicit existing decisions as settled unless sources conflict.
+Start from evidence and user decisions already established in the conversation; inspect only missing ADRs, `GLOSSARY.md`, issues, or code needed for unresolved branches. Treat explicit existing decisions as settled unless sources conflict. If no user-owned decisions remain open, skip interviewing and go straight to the recap and confirmation.
 
 ## Design tree and specialists
 
@@ -26,7 +27,7 @@ Track settled decisions, verified facts, open hypotheses, and the current fronti
 
 ## Checkpoint and handoff
 
-- **Normal completion:** When the frontier is empty, recap settled decisions, decisive evidence, rejected options, and open risks. Confirm with the user (or via `lavagna` confirmation + `lavagna close`). Report the recommended next phase and stop; do not auto-start `to-spec` or `implement`.
+- **Normal completion:** When the frontier is empty, recap settled decisions, disclosed technical choices and rationale, decisive evidence, rejected options, and open risks. Confirm with the user (or via `lavagna` confirmation + `lavagna close`). Report the recommended next phase and stop; do not auto-start `to-spec` or `implement`.
 - **Open-frontier handoff to `wayfinder`:** When breadth-first grilling reveals genuine multi-session fog that stays open, pause cleanly and hand the design tree to [wayfinder](../wayfinder/SKILL.md) to chart decision tickets.
 
 For an agent-facing return, use the `Decision` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#decision).

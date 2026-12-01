@@ -22,10 +22,11 @@ When the same correction recurs, encode it in a mechanism instead of repeating p
 
 ## Never Block on the Human
 
-Proceed on observable facts and reversible preparation; stop for human-owned decisions.
+Classify every apparent choice by dominance and reversibility rather than by topic label alone.
 
-- **Proceed, then present:** Run observable research, tests, and clearly scoped local work instead of asking permission to gather evidence.
-- **Stop for human-owned decisions:** Product behavior, scope, public contracts, architecture direction, security policy, and irreversible external actions (force-push, destructive deletion, publishing externally) require explicit user choice before execution. Reversibility is not authorization to decide a human-owned question.
+- **Act autonomously:** Observable facts (inspect code, docs, tracker, or runtime), reversible local preparation, and obvious local implementation details.
+- **Decide and disclose:** Technical, architectural, or internal-contract choices where one option clearly dominates for simplicity, codebase fit, or performance. Pick the dominant option and state what you chose and why at the next checkpoint instead of inventing strawman alternatives.
+- **Ask the user:** Genuine product, UX, or scope tradeoffs without a dominant winner, and high-cost or hard-to-reverse boundaries (persisted formats, public contracts, security policy, irreversible external actions) that are not already settled. Reversibility is not authorization to decide a genuine user-owned tradeoff.
 
 ## Experience First
 

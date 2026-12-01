@@ -1,6 +1,6 @@
 # Sizing Examples
 
-Reference for `Size before routing` in [dev-cycle](../SKILL.md). Read when the sizing table alone does not settle the size.
+Reference for `Ground, size, and check clarity` in [dev-cycle](../SKILL.md). Read when the sizing table alone does not settle the size.
 
 ## Small
 

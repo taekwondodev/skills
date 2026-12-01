@@ -6,7 +6,7 @@ Load when resuming an existing `wayfinder:map` issue (by number or URL). Expect 
 
 1. **Read the map index** (low-resolution view; do not preload every child ticket body).
 2. **Select and claim a ticket:** Use the user's named ticket, or query the live unblocked, unclaimed frontier and pick the first ticket in map order. Claim it by assigning it before doing work.
-3. **Resolve the active ticket:** Fetch related closed ticket bodies only when needed. Apply the ticket type's workflow (`investigation`, `grilling`/`domain-modeling`, `perf`, or `Prerequisite`).
+3. **Resolve the active ticket:** Respect `## Decisions so far` and prior conversation context; fetch related closed ticket bodies only when needed. Apply the ticket type's workflow (`investigation`, direct proposal or `grilling` for `wayfinder:decision` per [wayfinder](../SKILL.md), `perf`, or `Prerequisite`) without re-asking settled choices.
 4. **Record resolution:** Post the answer as a comment on the ticket, close it, and append a one-line gist with a titled link to the map's `## Decisions so far`.
 5. **Update the frontier and fog:**
    - Graduate newly sharp areas from `Not yet specified` into child tickets (create then wire blockers).
