@@ -4,7 +4,7 @@ Procedure for auditing existing tests or a [change audit](#change-audit) of test
 
 ## Change audit
 
-When a diff sets the scope, evaluate every added or modified test against the approved contract and [Proportion](../SKILL.md#proportion-and-tooling). Give each test a verdict (`keep`, `repair`, or `delete`) using the retention bar below.
+When a diff sets the scope, evaluate every added or modified test against the approved contract, [Proportion](../SKILL.md#proportion-and-tooling), and [Anti-patterns to avoid](../SKILL.md#anti-patterns-to-avoid). Give each test a verdict (`keep`, `repair`, or `delete`) using the retention bar below; any flaky test gets `repair`, never `keep`.
 
 ## Discovery (read-only)
 
@@ -23,6 +23,7 @@ Keep tests that independently enforce a public API, protocol, config, storage, s
 ## Edit shape and proof
 
 - Apply one coherent batch per owner boundary; remove unlocked test-only seams instead of keeping dead aliases.
+- **Stability check (before mutation):** Run added, modified, and repaired tests repeatedly before any mutation check so a flaky test cannot pass as a killed mutant. Use the runner's repeat, order-shuffle, parallel, or race flags when available, or a bounded repeat loop otherwise (e.g. 10 runs for fast unit/integration tests; 2-3 runs plus wait and isolation inspection for slow E2E tests). Any failure blocks `keep` even if a rerun passes; load [flaky.md](flaky.md) to diagnose and repair it.
 - Run the owner and sibling suites after edits.
 - **Mutation spot-check (proportional):** For high-risk contracts (persisted data, security, public API) or when uncertain whether a remaining keeper actually guards a deleted test's behavior, make one deliberate production mutation, confirm the keeper fails, and revert. Skip per-test mutation loops for obviously redundant low-risk tests.
-- Report test/production changes, retained false positives, and remaining candidates.
+- Report test/production changes, stability and mutation check results (including any runner limits), retained false positives, and remaining candidates.
