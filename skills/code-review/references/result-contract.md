@@ -4,7 +4,7 @@ Load when dispatching or returning delegated `code-review` or adversarial review
 
 ## Format
 
-Return one section per assigned axis (`standards`, `spec`, `adversarial`). Each axis contains:
+Return one section per assigned axis (`standards`, `spec`, `testing` when test files changed, `adversarial`). Each axis contains:
 
 - **Coverage:** `complete` | `partial` | `unavailable` | `skipped`
 - **Limits:** gaps, skip rationale (with revision/diff identity), or nonblocking notes (required whenever coverage is not `complete`; `none` otherwise)
@@ -17,6 +17,7 @@ Return one section per assigned axis (`standards`, `spec`, `adversarial`). Each 
 |---|---|---|
 | `standards` | `hard`, `smell` | `hard` |
 | `spec` | `missing`, `partial`, `unrequested`, `incorrect` | all |
+| `testing` | `hard`, `smell` | `hard` |
 | `adversarial` | `act_on`, `consider`, `noted`, `dismissed` | `act_on` |
 
 ## Blocking threshold
@@ -24,6 +25,7 @@ Return one section per assigned axis (`standards`, `spec`, `adversarial`). Each 
 - **Adversarial (`act_on`):** states trigger, input sequence from a real entry point, and a significant consequence per [risk-gate.md](risk-gate.md#decide), proven by a failing run/repro or a cited source defect. Reasoning alone is at most `consider`. Concrete low-impact issues are `noted` (one sentence, no action). Use `dismissed` only to close an explicitly assigned claim with disproving evidence; omit ruled-out hypotheses during unscoped passes.
 - **Spec:** cites a written requirement or scope limit in the approved contract and shows how normal use violates it.
 - **Standards (`hard`):** cites a binding project convention, contract, or safety rule violated on a concrete hunk.
+- **Testing (`hard`):** cites fake or invalid proof, flakiness, or production leakage in an added or modified test per [audit.md](../../testing/references/audit.md#change-audit).
 
 ## Example
 

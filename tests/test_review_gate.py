@@ -153,7 +153,7 @@ class ReviewGateTests(unittest.TestCase):
 
         self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
 
-        # 1. Fails when adversarial skipped without citing test, AC-2 missing, bad line anchor, and blocking finding
+        # 1. Fails when adversarial skipped without citing test, testing missing, AC-2 missing, bad line anchor, and blocking finding
         bad_review = (
             "### standards\n"
             "- **Coverage:** complete\n"
@@ -173,12 +173,13 @@ class ReviewGateTests(unittest.TestCase):
         res_bad = self._run("verify", "--input", "-", "--spec", str(spec_file), stdin_text=bad_review)
         self.assertEqual(res_bad.returncode, 1)
         errs = "\n".join(json.loads(res_bad.stdout)["errors"])
+        self.assertIn("Missing required axis section: testing", errs)
         self.assertIn("blocking finding", errs)
         self.assertIn("out of range", errs)
         self.assertIn("AC-2", errs)
         self.assertIn("passing test/check", errs)
 
-        # 2. Passes when all ACs anchored, zero blockers, and adversarial skip cites real passing test
+        # 2. Passes when all ACs anchored, testing complete, zero blockers, and adversarial skip cites real passing test
         good_review = (
             "### standards\n"
             "- **Coverage:** complete\n"
@@ -189,6 +190,10 @@ class ReviewGateTests(unittest.TestCase):
             "- **Limits:** none\n"
             "| AC-1 | verified | `src/auth/token.py:2` | `tests/test_token.py:1` |\n"
             "| AC-2 | verified | `src/auth/token.py:2` | `tests/test_token.py:2` |\n"
+            "- **Findings:** none\n\n"
+            "### testing\n"
+            "- **Coverage:** complete\n"
+            "- **Limits:** none\n"
             "- **Findings:** none\n\n"
             "### adversarial\n"
             "- **Coverage:** skipped\n"
@@ -245,6 +250,55 @@ class ReviewGateTests(unittest.TestCase):
         res_close = self._run("verify", "--input", "-", "--closing-pass", stdin_text=closing_md)
         self.assertEqual(res_close.returncode, 0, res_close.stdout)
         self.assertEqual(self._run("check-receipt").returncode, 0)
+
+    def test_testing_axis_required_only_when_test_files_change(self) -> None:
+        # Doc file inside tests/ does not trigger testing axis
+        (self.repo / "tests").mkdir()
+        (self.repo / "tests" / "README.md").write_text("# Test notes\n", encoding="utf-8")
+        pinned_doc = self._run("pin", "--base", "main")
+        self.assertEqual(pinned_doc.returncode, 0, pinned_doc.stderr)
+        m_doc = json.loads(pinned_doc.stdout)
+        self.assertEqual(m_doc["changed_test_files"], [])
+        self.assertEqual(m_doc["required_axes"], ["standards", "spec"])
+
+        # Adding a test file requires testing axis while preserving fast_path_eligible when no risk triggers fired
+        (self.repo / "tests" / "app-check.ts").write_text("assert(true)\n", encoding="utf-8")
+        pinned_test = self._run("pin", "--base", "main")
+        self.assertEqual(pinned_test.returncode, 0, pinned_test.stderr)
+        m_test = json.loads(pinned_test.stdout)
+        self.assertEqual(m_test["changed_test_files"], ["tests/app-check.ts"])
+        self.assertEqual(m_test["required_axes"], ["standards", "spec", "testing"])
+        self.assertTrue(m_test["fast_path_eligible"])
+
+        # Skipping testing without waiver fails
+        skipped_md = (
+            "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### spec\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### testing\n- **Coverage:** skipped\n- **Limits:** Too busy.\n- **Findings:** none\n"
+        )
+        res_skip = self._run("verify", "--input", "-", stdin_text=skipped_md)
+        self.assertEqual(res_skip.returncode, 1)
+        self.assertIn("Axis `testing` cannot be skipped", "\n".join(json.loads(res_skip.stdout)["errors"]))
+
+        # [hard] finding in testing blocks; [smell] passes
+        hard_md = (
+            "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### spec\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### testing\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:**\n"
+            "  - [hard] `tests/app-check.ts:1` -> Assertion-free tautology | **Evidence:** asserts literal true | **Action:** assert greet()\n"
+        )
+        res_hard = self._run("verify", "--input", "-", stdin_text=hard_md)
+        self.assertEqual(res_hard.returncode, 1)
+        self.assertIn("Unresolved blocking finding in `testing`", "\n".join(json.loads(res_hard.stdout)["errors"]))
+
+        smell_md = (
+            "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### spec\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### testing\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:**\n"
+            "  - [smell] `tests/app-check.ts:1` -> Duplicate fixture | **Evidence:** overlaps existing suite\n"
+        )
+        res_smell = self._run("verify", "--input", "-", stdin_text=smell_md)
+        self.assertEqual(res_smell.returncode, 0, res_smell.stdout)
 
 
 if __name__ == "__main__":

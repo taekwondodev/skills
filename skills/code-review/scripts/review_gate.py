@@ -42,15 +42,22 @@ BUILT_IN_DIFF_RULES: list[tuple[str, str]] = [
 
 DOC_EXTENSIONS = {".md", ".markdown", ".txt", ".rst"}
 
+TEST_PATH_RE = re.compile(
+    r"(^|/)(tests?|__tests__|specs?)/|(^|/)test_[^/]+$|(\.|_|-)(test|spec|check)\.[^/]+$",
+    re.IGNORECASE,
+)
+
 ALLOWED_CLASSES: dict[str, set[str]] = {
     "standards": {"hard", "smell"},
     "spec": {"missing", "partial", "unrequested", "incorrect"},
+    "testing": {"hard", "smell"},
     "adversarial": {"act_on", "consider", "noted", "dismissed"},
 }
 
 BLOCKING_CLASSES: dict[str, set[str]] = {
     "standards": {"hard"},
     "spec": {"missing", "partial", "unrequested", "incorrect"},
+    "testing": {"hard"},
     "adversarial": {"act_on"},
 }
 
@@ -220,6 +227,19 @@ def read_delivery_note(repo_root: Path) -> str | None:
 
 def is_ignored_path(rel_path: str, ignore_globs: list[str]) -> bool:
     return any(fnmatch.fnmatch(rel_path, pattern) for pattern in ignore_globs)
+
+
+def detect_test_files(all_touched: list[str], rules_cfg: dict[str, Any]) -> list[str]:
+    ignore_paths = list(rules_cfg.get("ignore_paths", []))
+    matched: list[str] = []
+    for rel in all_touched:
+        if is_ignored_path(rel, ignore_paths):
+            continue
+        if Path(rel).suffix.lower() in DOC_EXTENSIONS:
+            continue
+        if TEST_PATH_RE.search(rel):
+            matched.append(rel)
+    return matched
 
 
 def evaluate_risk_triggers(
@@ -423,8 +443,13 @@ def cmd_pin(args: argparse.Namespace) -> int:
         args.no_checks,
     )
 
+    changed_test_files = detect_test_files(all_touched, rules_cfg)
     risk_triggered = len(triggered) > 0
-    required_axes = ["standards", "spec", "adversarial"] if risk_triggered else ["standards", "spec"]
+    required_axes = ["standards", "spec"]
+    if changed_test_files:
+        required_axes.append("testing")
+    if risk_triggered:
+        required_axes.append("adversarial")
 
     manifest = {
         "mode": "diff",
@@ -436,6 +461,7 @@ def cmd_pin(args: argparse.Namespace) -> int:
         "diff_command": f"git diff {base_sha}",
         "changed_files": diff_state["changed_files"],
         "untracked_files": diff_state["untracked_files"],
+        "changed_test_files": changed_test_files,
         "diff_stat": {
             "files": len(all_touched),
             "insertions": diff_state["insertions"],
@@ -459,7 +485,7 @@ def parse_review_markdown(text: str) -> dict[str, dict[str, Any]]:
     sections: dict[str, list[str]] = {}
     current: str | None = None
     for line in text.splitlines():
-        heading = re.match(r"^#{2,4}\s+(standards|spec|adversarial)\s*$", line.strip(), re.IGNORECASE)
+        heading = re.match(r"^#{2,4}\s+(standards|spec|testing|adversarial)\s*$", line.strip(), re.IGNORECASE)
         if heading:
             current = heading.group(1).lower()
             sections[current] = []
@@ -552,7 +578,9 @@ def parse_waivers(raw_waivers: list[str]) -> dict[str, str]:
         axis = axis.strip().lower()
         reason = reason.strip()
         if axis not in ALLOWED_CLASSES or not reason:
-            raise GateError(f"Invalid --waiver '{item}'; axis must be standards|spec|adversarial with a reason.")
+            raise GateError(
+                f"Invalid --waiver '{item}'; axis must be standards|spec|testing|adversarial with a reason."
+            )
         waivers[axis] = reason
     return waivers
 
@@ -623,7 +651,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
     parsed = parse_review_markdown(review_text)
     if not parsed:
-        errors.append("No valid review axis sections (`### standards`, `### spec`, `### adversarial`) found.")
+        errors.append("No valid review axis sections (`### standards`, `### spec`, `### testing`, `### adversarial`) found.")
 
     required_axes = list(parsed.keys()) if args.closing_pass else list(manifest.get("required_axes", ["standards", "spec"]))
     for axis in required_axes:
@@ -640,8 +668,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
         elif cov == "skipped":
             if not limits or limits.lower() == "none":
                 errors.append(f"Axis `{axis}` is `skipped` without a rationale in Limits.")
-            elif axis == "standards" and axis not in waivers:
-                errors.append("Axis `standards` cannot be skipped without user waiver.")
+            elif axis in {"standards", "testing"} and axis not in waivers:
+                errors.append(f"Axis `{axis}` cannot be skipped without user waiver.")
             elif axis == "adversarial" and manifest.get("triggered_rules") and axis not in waivers:
                 if not has_test_citation(limits, repo_root):
                     errors.append(

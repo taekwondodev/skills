@@ -5,10 +5,11 @@ description: Review diffs and designs for standards, spec fidelity, and adversar
 
 # Code Review
 
-Review a completed unit against a fixed base, or review a design artifact, across three axes:
+Review a completed unit against a fixed base, or review a design artifact, across three core axes plus a conditional testing axis:
 
-- **Standards:** project conventions, design quality, maintainability, and test quality.
+- **Standards:** project conventions, design quality, maintainability, and Markdown doc audits.
 - **Spec:** fidelity to approved behavior, scope, and acceptance criteria.
+- **Testing (conditional, when test files change):** proof validity, determinism, and proportion of added or modified tests.
 - **Adversarial:** unsafe assumptions, missed consumers, and unproven safety or runtime claims.
 
 Tools supply mechanical evidence; reviewers evaluate what tools cannot prove. Review is read-only unless running inside an implementation loop or explicitly asked to apply fixes.
@@ -19,8 +20,8 @@ Always run `python3 scripts/review_gate.py pin` (relative to this skill director
 
 - **Small change (per `dev-cycle` sizing):** review inline without loading [result-contract.md](references/result-contract.md) only when `pin` reports `fast_path_eligible: true` (zero mechanical risk triggers) and no agent caller requires structured output. If any mechanical risk trigger fired, exit the fast path and run `risk-gate`.
 - **Medium or large change (or any mechanical risk trigger):** load [result-contract.md](references/result-contract.md) and run an independent semantic reviewer after Layer 0 checks pass.
-  - Default: assign the semantic reviewer `standards`, `spec`, and [risk-gate.md](references/risk-gate.md).
-  - Parallel high-risk path: when mechanical risk triggers fired (or the change touches a security boundary, persisted format, shared external contract, or concurrency) and current check evidence does not already cover that risk path, dispatch [adversarial.md](references/adversarial.md) in parallel (owning [risk-gate.md](references/risk-gate.md#decide) and investigation) and assign the semantic reviewer `standards` and `spec` only.
+  - Default: assign the semantic reviewer `standards`, `spec`, `testing` (when `changed_test_files` is non-empty), and [risk-gate.md](references/risk-gate.md).
+  - Parallel high-risk path: when mechanical risk triggers fired (or the change touches a security boundary, persisted format, shared external contract, or concurrency) and current check evidence does not already cover that risk path, dispatch [adversarial.md](references/adversarial.md) in parallel (owning [risk-gate.md](references/risk-gate.md#decide) and investigation) and assign the semantic reviewer `standards`, `spec`, and `testing` (when `changed_test_files` is non-empty).
 - **Direct adversarial request:** load [adversarial.md](references/adversarial.md) directly.
 - Report unavailable independence explicitly; an inline pass is never labeled independent.
 
@@ -28,17 +29,18 @@ Always run `python3 scripts/review_gate.py pin` (relative to this skill director
 
 Run `python3 scripts/review_gate.py pin` to produce `/tmp/code-review/<repo-id>/manifest.json` and a reviewed snapshot:
 
-- **Diff review:** `pin --base <ref>` (plus `--check "<cmd>"` or optional per-repo `docs/agents/review-rules.json` for Layer 0 checks and custom trigger overrides). Stops non-zero on an invalid base, empty diff, or failing Layer 0 checks (exit 2). For inline reviews, read `git diff <base_sha>` directly; when delegating, rely on the manifest (`diff_stat`, `changed_files`, `untracked_files`, `triggered_rules`) instead of pulling the full diff into coordinator context.
+- **Diff review:** `pin --base <ref>` (plus `--check "<cmd>"` or optional per-repo `docs/agents/review-rules.json` for Layer 0 checks and custom trigger overrides). Stops non-zero on an invalid base, empty diff, or failing Layer 0 checks (exit 2). For inline reviews, read `git diff <base_sha>` directly; when delegating, rely on the manifest (`diff_stat`, `changed_files`, `changed_test_files`, `untracked_files`, `triggered_rules`) instead of pulling the full diff into coordinator context.
 - **Design or doc review:** `pin --mode design --target <path>` pins target files and content hash without git diff commands.
 
 Locate the approved contract (spec, ticket, expected line, or issue). If none exists, skip Spec and record that limit. Cached Layer 0 results from `pin` stay valid while `tree_hash` is unchanged; do not re-run checks whose current evidence already covers the reviewed revision.
 
 ## 2. Review axes
 
-Give delegated reviewers the manifest fields (`base_sha`, `diff_command` or a diff snapshot if the reviewer lacks shell access, `untracked_files`, `triggered_rules`), assigned axes, contract, Layer 0 check evidence, and [result-contract.md](references/result-contract.md). Reviewers read sources directly.
+Give delegated reviewers the manifest fields (`base_sha`, `diff_command` or a diff snapshot if the reviewer lacks shell access, `changed_test_files`, `untracked_files`, `triggered_rules`), assigned axes, contract, Layer 0 check evidence, and [result-contract.md](references/result-contract.md). Reviewers read sources directly.
 
-- **Standards:** check project conventions, approved design, and [testing](../testing/SKILL.md#anti-patterns-to-avoid) (only when tests changed). When the diff adds or modifies Markdown files, apply [audit.md](../writing-for-agents/references/audit.md) (in both inline and delegated reviews without forcing small doc edits out of the fast path). For concrete design concerns, load only the relevant file from [principles](../principles/SKILL.md). A `hard` violation cites a binding project convention, contract, or safety rule violated on a concrete hunk; report other design issues as `smell` (load [Style Serves Outcomes](../principles/references/scope-and-readability.md#style-serves-outcomes) only on contested style-vs-runtime tradeoffs). When a mechanical rule (linter or `docs/agents/review-rules.json` trigger) could prevent recurrence, record it under `### rule-proposals` per [result-contract.md](references/result-contract.md#format).
+- **Standards:** check project conventions and approved design. When the diff adds or modifies Markdown files, apply [audit.md](../writing-for-agents/references/audit.md) (in both inline and delegated reviews without forcing small doc edits out of the fast path). For concrete design concerns, load only the relevant file from [principles](../principles/SKILL.md). A `hard` violation cites a binding project convention, contract, or safety rule violated on a concrete hunk; report other design issues as `smell` (load [Style Serves Outcomes](../principles/references/scope-and-readability.md#style-serves-outcomes) only on contested style-vs-runtime tradeoffs). When a mechanical rule (linter or `docs/agents/review-rules.json` trigger) could prevent recurrence, record it under `### rule-proposals` per [result-contract.md](references/result-contract.md#format).
 - **Spec:** compare behavior against the approved contract. A blocking finding cites a written requirement or scope limit and shows how normal use violates it. When the contract lists numbered acceptance criteria (`AC-1`, `AC-2`, ...), include the traceability table defined in [result-contract.md](references/result-contract.md#format).
+- **Testing (when test files change):** always audit every added or modified test per [audit.md](../testing/references/audit.md#change-audit) (in both inline and delegated reviews without forcing small test edits out of the fast path).
 - **Risk gate and Adversarial:** apply [risk-gate.md](references/risk-gate.md) when assigned. For unresolved significant claims, run a probe, add a targeted or property/exhaustive check per [testing](../testing/SKILL.md#proportion-and-tooling), or dispatch [adversarial.md](references/adversarial.md). Reuse current `blast-radius` evidence when available.
 
 ## 3. Resolve, verify gate, and close

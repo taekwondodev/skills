@@ -11,7 +11,7 @@ Give the closing reviewer the original blocking findings, the fix diff, this fil
 ## Verify
 
 - **Spec / Adversarial:** closed when the recorded trigger/case no longer produces the defect.
-- **Standards:** closed when the cited rule holds on the cited hunk.
+- **Standards / Testing:** closed when the cited rule holds on the cited hunk and any repaired test passes its stability check.
 - Admit new findings only on lines touched by the fix that meet the [blocking threshold](result-contract.md#blocking-threshold). Note any issue spotted in untouched code as a nonblocking limit.
 - Run [risk-gate.md](risk-gate.md) only for risks introduced by the fix itself.
 - Return only the checked axes per [result-contract.md](result-contract.md), omitting closed findings.

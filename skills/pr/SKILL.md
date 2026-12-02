@@ -20,8 +20,6 @@ Load [delivery.md](../dev-cycle/references/delivery.md) if route, branch, or iss
 
 Confirm verification and `code-review` cover the complete PR diff. If uncommitted task changes exist and committing is authorized, run [commit](../commit/SKILL.md) in `local-only` mode first; otherwise ask for commit approval. Re-run checks affected by post-review edits via [closing-pass.md](../code-review/references/closing-pass.md).
 
-If the user explicitly asked for a doc or test audit before opening the PR, run [writing-for-agents/references/audit.md](../writing-for-agents/references/audit.md) or [testing/references/audit.md](../testing/references/audit.md#change-audit) here before review closes, never silently during landing.
-
 ## 3. Draft the description
 
 Load [description.md](references/description.md) and draft the PR body from the verified diff, issue, and actual checks (preserving any repo PR template and existing human edits on updates).

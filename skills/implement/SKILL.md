@@ -17,7 +17,7 @@ Read the approved behavior, acceptance criteria, architecture sketch (reuse sett
 
 ## 2. Build and verify
 
-1. Add or update tests per `testing`. For bug fixes, trace the root cause per [Fix Root Causes](../principles/references/verification-and-debugging.md#fix-root-causes) and verify the regression test fails before applying the fix.
+1. Add or update tests per `testing`: extend existing owner fixtures before adding new test files, and remove superseded tests or unlocked test-only seams. For bug fixes, trace the root cause per [Fix Root Causes](../principles/references/verification-and-debugging.md#fix-root-causes) and verify the regression test fails before applying the fix.
 2. Implement within the selected boundaries, preserving authorization, validation, secure defaults, and secrets handling as you code.
 3. Update docs only when a user-facing contract, glossary term, qualifying ADR, or conditional `AGENTS.md` trigger changed; leave implementation details to code and tests.
 4. Load specialists only for unresolved gaps: [investigation](../investigation/SKILL.md), [blast-radius](../blast-radius/SKILL.md), [architect](../architect/SKILL.md), [coding-standards](../coding-standards/SKILL.md), or [perf](../perf/SKILL.md). Escalate scope, public contract, or security changes to the user.
