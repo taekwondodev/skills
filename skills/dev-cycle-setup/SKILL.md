@@ -19,7 +19,7 @@ Inspect live state before asking questions:
 
 ## 2. Present findings and batch choices
 
-Summarize what exists, what is missing, and any drift or broken context on already-configured repos (broken links in `AGENTS.md`/`docs/agents/*`, stale `review-rules.json`, new tests/CI, or changed default branches). Present unresolved choices together in **one concise batch** with recommended defaults (skipping anything already settled):
+Summarize what exists, what is missing, and any drift surfaced by [refresh.md](references/refresh.md) on already-configured repos. Present unresolved choices together in **one concise batch** with recommended defaults (skipping anything already settled):
 - **Issue tracker:** GitHub Issues (seeded from [templates/issue-tracker-github.md](templates/issue-tracker-github.md)), or skip tracker and label files for local-only or non-GitHub repos. If no GitHub remote exists and the user wants GitHub Issues, ask whether to create a private GitHub repo (defer `repo create` until step 4).
 - **Issue labels (GitHub Issues only):** Seed from [templates/triage-labels.md](templates/triage-labels.md) and list any labels from that template (plus `wayfinder:map` if using `wayfinder`) missing on the GitHub repo to create idempotently in step 4.
 - **Domain docs:** Default to single-context (`GLOSSARY.md` + `docs/adr/` at root); offer multi-context (`GLOSSARY-MAP.md`) only when monorepo signals exist. Seed from [templates/domain.md](templates/domain.md).
