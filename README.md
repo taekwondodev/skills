@@ -22,7 +22,7 @@ This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NO
 
 | Skill | Description |
 | --- | --- |
-| [dev-cycle-setup](skills/dev-cycle-setup/SKILL.md) | Configure portable `AGENTS.md`, issue tracker, triage labels, delivery policy, and domain docs. |
+| [dev-cycle-setup](skills/dev-cycle-setup/SKILL.md) | Scaffold, migrate, or audit a repository's portable `AGENTS.md` and dev-cycle configuration. |
 | [capture-issue](skills/capture-issue/SKILL.md) | Record an idea or bug quickly as a parked issue without expanding its scope. |
 | [grilling](skills/grilling/SKILL.md) | Resolve open decisions through evidence, investigation, and a structured design tree. |
 | [to-spec](skills/to-spec/SKILL.md) | Synthesize an agreed discussion or completed wayfinder map into a specification in the issue tracker. |

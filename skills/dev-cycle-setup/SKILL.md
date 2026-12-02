@@ -1,6 +1,6 @@
 ---
 name: dev-cycle-setup
-description: Configure or refresh portable AGENTS.md, issue tracker, labels, delivery policy, review checks, and domain docs for dev-cycle.
+description: Scaffold, migrate, or audit a repository's portable AGENTS.md and dev-cycle configuration.
 disable-model-invocation: true
 ---
 
