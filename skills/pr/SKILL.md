@@ -33,7 +33,7 @@ Load [description.md](references/description.md) and draft the PR body from the 
 
 1. Push the verified head to the source remote without force.
 2. Create or update the PR via `github-cli` using explicit `--repo`, `--head`, `--base`, `--title`, and `--body-file` (use `--draft` only when requested or when review/checks are incomplete).
-3. Verify the PR URL, head SHA, state, and any available CI check summary from the response (issuing a single view call only if creation/edit output omitted required fields). Keep local check evidence distinct from remote CI.
+3. Verify the PR URL, head SHA, state, and any remote CI check summary from the response (skip CI queries and waiting when `docs/agents/delivery.md` records `Remote CI: none`; issue a single view call only if creation/edit output omitted required fields). Keep local check evidence distinct from remote CI.
 
 ## 5. Land only if requested
 
