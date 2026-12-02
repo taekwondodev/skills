@@ -16,6 +16,10 @@ Deliver directly to `origin/main`. Before implementation or delivery, read `docs
 
 Use the single-context layout. See `docs/agents/domain.md`.
 
+### Verification
+
+Run `python3 -m unittest discover -s tests` after changing scripts or tests. Layer 0 review checks live in `docs/agents/review-rules.json`.
+
 ## Install skills with stow
 
 `skills/` is a stow package linked into `~/.agents/skills/`. Run from the repository root and never link skills by hand.

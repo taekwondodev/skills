@@ -11,7 +11,7 @@ Issues, specs, and tickets for this repo live as GitHub issues. Follow `github-c
 - **Edit / label:** `gh-axi issue edit <number> --body-file <path>` / `--add-label` / `--remove-label`
 - **Close:** `gh-axi issue close <number> --comment "..."`
 
-Infer the repo from `git remote -v`. Reuse the write command's response when it already confirms the URL, number, and state; issue a separate readback only when output is ambiguous or omits required fields.
+Infer the repo from `git remote -v`; use the body-based fallbacks below when native subissue or dependency commands are unavailable.
 
 ## Quick capture and specs
 
