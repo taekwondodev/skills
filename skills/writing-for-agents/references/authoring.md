@@ -19,4 +19,5 @@ Every link must tell the reader *when* to load the target and *what* they get fr
 - **Cut no-op advice.** Delete lines a capable model already follows by default (generic reminders to read code carefully, obvious dialogue scripts, restated rules).
 - **Name concrete completion.** Replace vague states ("understanding reached", "verified") with observable outputs ("frontier empty", "command passes on modified artifact").
 - **Prevent sediment.** When editing a doc, reshape the affected section cleanly instead of appending patch subsections (`A0`, `C1`) or duplicate notes.
+- **Choose the cheapest home.** Route knowledge to its earliest valid owner per [audit.md](audit.md#placement) before creating or expanding a doc.
 - **Bound scope.** Separate small-task fast paths from heavy ceremony so trivial changes do not pay large-project overhead.

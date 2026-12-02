@@ -15,6 +15,7 @@ Inspect live state before asking questions:
 - If a GitHub remote exists, inspect existing issue labels via `github-cli`.
 - `GLOSSARY.md`, `GLOSSARY-MAP.md`, `docs/adr/`, build/lint/test/CI commands, and monorepo signals (multiple packages/crates with separate `src/`).
 - Existing repo-global agent instruction files (`AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md`, `.gemini/GEMINI.md`, `.hermes/HERMES.md`, `.hermes/.hermes.md`, `.cursorrules`, global `.cursor/rules/*`, `.github/copilot-instructions.md`). Exclude `AGENTS.override.md`, path-scoped rules, and subdirectory rules. If existing files contain rules, domain terms, or ADRs to merge/migrate, load [migration.md](references/migration.md).
+- If `AGENTS.md` or `docs/agents/` already exists, load [refresh.md](references/refresh.md) to audit context drift and hygiene.
 
 ## 2. Present findings and batch choices
 
