@@ -237,7 +237,11 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(self._run("check-receipt").returncode, 1)
         self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
 
-        closing_md = "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n"
+        closing_md = (
+            "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
+            "### rule-proposals\n"
+            "- `ruff` (`S603`) in `pyproject.toml` -> flag untrusted subprocess shell execution\n"
+        )
         res_close = self._run("verify", "--input", "-", "--closing-pass", stdin_text=closing_md)
         self.assertEqual(res_close.returncode, 0, res_close.stdout)
         self.assertEqual(self._run("check-receipt").returncode, 0)

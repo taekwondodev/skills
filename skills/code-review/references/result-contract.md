@@ -11,6 +11,7 @@ Return one section per assigned axis (`standards`, `spec`, `adversarial`). Each 
 - **Findings:** bulleted list (or `none`). Each finding includes:
   - `[class]` `at` -> `claim` | **Evidence:** concrete anchor/rule/output | **Action:** required fix or option (required for blocking classes)
 - **Spec AC traceability (only when the contract lists numbered `AC-N` criteria):** inside `### spec`, add one table row per criterion: `| AC-1 | verified / missing / partial | path:line | test_path:line |`.
+- **Rule proposals (optional, after the axes):** add a `### rule-proposals` section only when recommending a mechanical lint rule or `docs/agents/review-rules.json` trigger (`- <tool> (<rule>) in <config> -> <what it prevents>`). Keep proposals out of axis `Findings`.
 
 | Axis | Allowed classes | Blocking classes |
 |---|---|---|
@@ -43,4 +44,7 @@ Return one section per assigned axis (`standards`, `spec`, `adversarial`). Each 
 - **Coverage:** skipped
 - **Limits:** Assessed on `a1b2c3d`; local display change only.
 - **Findings:** none
+
+### rule-proposals
+- `ruff` (`S603`) in `pyproject.toml` -> flag untrusted `subprocess` calls with `shell=True`
 ```

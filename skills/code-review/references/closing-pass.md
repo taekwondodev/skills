@@ -18,9 +18,10 @@ Give the closing reviewer the original blocking findings, the fix diff, this fil
 
 Validate the closing-pass return with `python3 scripts/review_gate.py verify --input <file-or-stdin> --closing-pass` so `/tmp/code-review/<repo-id>/receipt.json` updates to the fixed `tree_hash`.
 
-## After the pass and repeated counterexamples
+## After the pass and recurrence
 
 - Another review pass on the same unit requires an explicit user request. Prove any post-pass fix with a before/after check. If a blocker remains unresolved, present the remaining limit and recommend: fix further, accept, or revert.
 - **Repeated counterexample:** if a second blocking counterexample hits the same property, stop patching single cases. Choose a structural fix or generated/exhaustive check per [testing](../../testing/SKILL.md#proportion-and-tooling) and retain confirmed counterexamples as regressions.
+- **Repeated mechanical violation:** if the same mechanical violation recurs, add it to `### rule-proposals` per [result-contract.md](result-contract.md#format) and surface all proposals as optional follow-ups after the pass closes (never inside the fix diff).
 
 Completion: every blocker is closed with verified evidence or decided by the user, and the final verified revision is recorded in `receipt.json`.
