@@ -22,7 +22,7 @@ _Avoid_: Bill, payment request
 
 - **Be opinionated:** pick one canonical term per concept and list rejected synonyms under `_Avoid_`.
 - **Keep definitions tight:** one or two sentences max, defining what the concept IS.
-- **Domain terms only:** exclude generic programming concepts (timeouts, utilities, error types).
+- **Non-obvious domain distinctions only:** exclude generic programming concepts (timeouts, utilities, error types) and self-evident code types whose name and structure already explain them.
 - **Group under subheadings** only when natural clusters emerge.
 
 ## Multi-context map (`GLOSSARY-MAP.md`)

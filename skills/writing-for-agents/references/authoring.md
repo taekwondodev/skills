@@ -10,7 +10,9 @@ Guide for designing, splitting, and pruning agent-facing documents.
 
 ## Context pointers
 
-Every link must tell the reader *when* to load the target and *what* they get from it. Never link a file "for background" or force preloading a large reference for a trivial check.
+- **Skill procedure branches:** Every link must tell the reader *when* to load the target and *what* they get from it. Never link a file "for background" or force preloading a large reference for a trivial check.
+- **Repository `AGENTS.md`:** Prefer a compact reference map to well-named docs over verbose `when changing X -> read Y` tables; reserve explicit conditional triggers for counter-default traps.
+- **Architecture and decision maps:** Add a subsystem ownership map and ADR index (such as `docs/ARCHITECTURE.md`) only once a repo spans multiple subsystems with settled cross-cutting tradeoffs; map subsystem responsibilities and decisions rather than per-file inventories.
 
 ## Writing rules
 
@@ -19,5 +21,5 @@ Every link must tell the reader *when* to load the target and *what* they get fr
 - **Cut no-op advice.** Delete lines a capable model already follows by default (generic reminders to read code carefully, obvious dialogue scripts, restated rules).
 - **Name concrete completion.** Replace vague states ("understanding reached", "verified") with observable outputs ("frontier empty", "command passes on modified artifact").
 - **Prevent sediment.** When editing a doc, reshape the affected section cleanly instead of appending patch subsections (`A0`, `C1`) or duplicate notes.
-- **Choose the cheapest home.** Route knowledge to its earliest valid owner per [audit.md](audit.md#placement) before creating or expanding a doc.
+- **Choose the cheapest home.** Encode checkable rules in types, self-teaching policy lints, or doc-integrity tests per [audit.md](audit.md#placement) and delete superseded prose before creating or expanding a doc.
 - **Bound scope.** Separate small-task fast paths from heavy ceremony so trivial changes do not pay large-project overhead.
