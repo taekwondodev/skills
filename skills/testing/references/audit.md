@@ -31,7 +31,7 @@ Record for each deletion/repair candidate:
 
 ### Retention bar
 
-Keep tests that independently enforce a public API, protocol, config, storage, security, platform, default, release, or architecture contract, observable ordering, or a credible regression. Static or slow is not a deletion reason. A failing baseline test is a potential product bug; reproduce before removing.
+Keep tests that independently enforce a public API, protocol, config, storage, security, platform, default, release, architecture, or repo-invariant policy/doc-integrity contract, observable ordering, or a credible regression. Static or slow is not a deletion reason. A failing baseline test is a potential product bug; reproduce before removing.
 
 ### Edit shape
 

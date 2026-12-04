@@ -41,6 +41,7 @@ BUILT_IN_DIFF_RULES: list[tuple[str, str]] = [
 ]
 
 DOC_EXTENSIONS = {".md", ".markdown", ".txt", ".rst"}
+MARKDOWN_EXTENSIONS = {".md", ".markdown"}
 
 TEST_PATH_RE = re.compile(
     r"(^|/)(tests?|__tests__|specs?)/|(^|/)test_[^/]+$|(\.|_|-)(test|spec|check)\.[^/]+$",
@@ -221,12 +222,24 @@ def read_delivery_note(repo_root: Path) -> str | None:
         return None
     for line in delivery.read_text(encoding="utf-8").splitlines():
         if "required verification:" in line.lower():
-            return line.strip()
+            _, _, value = line.partition(":")
+            return line.strip() if value.strip() else None
     return None
 
 
 def is_ignored_path(rel_path: str, ignore_globs: list[str]) -> bool:
     return any(fnmatch.fnmatch(rel_path, pattern) for pattern in ignore_globs)
+
+
+def detect_doc_files(all_touched: list[str], rules_cfg: dict[str, Any]) -> list[str]:
+    ignore_paths = list(rules_cfg.get("ignore_paths", []))
+    matched: list[str] = []
+    for rel in all_touched:
+        if is_ignored_path(rel, ignore_paths):
+            continue
+        if Path(rel).suffix.lower() in MARKDOWN_EXTENSIONS:
+            matched.append(rel)
+    return matched
 
 
 def detect_test_files(all_touched: list[str], rules_cfg: dict[str, Any]) -> list[str]:
@@ -444,6 +457,7 @@ def cmd_pin(args: argparse.Namespace) -> int:
     )
 
     changed_test_files = detect_test_files(all_touched, rules_cfg)
+    changed_doc_files = detect_doc_files(all_touched, rules_cfg)
     risk_triggered = len(triggered) > 0
     required_axes = ["standards", "spec"]
     if changed_test_files:
@@ -462,6 +476,7 @@ def cmd_pin(args: argparse.Namespace) -> int:
         "changed_files": diff_state["changed_files"],
         "untracked_files": diff_state["untracked_files"],
         "changed_test_files": changed_test_files,
+        "changed_doc_files": changed_doc_files,
         "diff_stat": {
             "files": len(all_touched),
             "insertions": diff_state["insertions"],

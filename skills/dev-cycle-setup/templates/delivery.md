@@ -5,6 +5,4 @@
 - PR base: `<target repository, remote, and base branch>`.
 - PR source: `<source remote or explicit fork-selection rule>`.
 - Remote CI: `<none, or required remote CI workflows/checks>`.
-- Required verification: `<pre-delivery checks, or a pointer to AGENTS.md>`.
-
-Before selecting the route or preparing a branch, load the `dev-cycle` skill's delivery reference.
+- Required verification: `<omit or defer to the project manifest and docs/agents/review-rules.json when unambiguous; otherwise state the non-obvious pre-delivery commands or pointer to AGENTS.md>`.

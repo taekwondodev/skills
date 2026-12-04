@@ -1,17 +1,6 @@
 # Issue tracker: GitHub
 
-Issues, specs, and tickets for this repo live as GitHub issues. Follow `github-cli` (`gh-axi` preferred, standard `gh` fallback if unavailable).
-
-## Basic CRUD
-
-- **Create:** `gh-axi issue create --title "..." --body-file <path> --label ...`
-- **Read:** `gh-axi issue view <number> --comments --full`
-- **List:** `gh-axi issue list --state open --limit <n>` (with `--label` as needed)
-- **Comment:** `gh-axi issue comment <number> --body "..."`
-- **Edit / label:** `gh-axi issue edit <number> --body-file <path>` / `--add-label` / `--remove-label`
-- **Close:** `gh-axi issue close <number> --comment "..."`
-
-Infer the repo from `git remote -v`; use the body-based fallbacks below when native subissue or dependency commands are unavailable.
+Issues, specs, and tickets for this repo live as GitHub issues. Follow `github-cli` (`gh-axi` preferred, standard `gh` fallback if unavailable). Use `--body-file` for multiline writes and `issue view <n> --comments --full` when the full untruncated thread is needed; infer the repo from `git remote -v` and use the body-based fallbacks below when native subissue or dependency commands are unavailable.
 
 ## Quick capture and specs
 

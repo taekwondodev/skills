@@ -11,7 +11,7 @@ Return one section per assigned axis (`standards`, `spec`, `testing` when test f
 - **Findings:** bulleted list (or `none`). Each finding includes:
   - `[class]` `at` -> `claim` | **Evidence:** concrete anchor/rule/output | **Action:** required fix or option (required for blocking classes)
 - **Spec AC traceability (only when the contract lists numbered `AC-N` criteria):** inside `### spec`, add one table row per criterion: `| AC-1 | verified / missing / partial | path:line | test_path:line |`.
-- **Rule proposals (optional, after the axes):** add a `### rule-proposals` section only when recommending a mechanical lint rule or `docs/agents/review-rules.json` trigger (`- <tool> (<rule>) in <config> -> <what it prevents>`). Keep proposals out of axis `Findings`.
+- **Rule proposals (optional, after the axes):** add a `### rule-proposals` section only when recommending a mechanical check (linter rule, custom policy/AST rule, doc-integrity check, or `docs/agents/review-rules.json` trigger): `- <mechanism> (<rule or check>) in <location> -> <what it prevents>`. Keep proposals out of axis `Findings`.
 
 | Axis | Allowed classes | Blocking classes |
 |---|---|---|
@@ -49,4 +49,5 @@ Return one section per assigned axis (`standards`, `spec`, `testing` when test f
 
 ### rule-proposals
 - `ruff` (`S603`) in `pyproject.toml` -> flag untrusted `subprocess` calls with `shell=True`
+- doc-integrity check (ADR index) in `tests/` -> fail when a file under `docs/adr/` is omitted from the decision index
 ```

@@ -259,7 +259,9 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(pinned_doc.returncode, 0, pinned_doc.stderr)
         m_doc = json.loads(pinned_doc.stdout)
         self.assertEqual(m_doc["changed_test_files"], [])
+        self.assertEqual(m_doc["changed_doc_files"], ["tests/README.md"])
         self.assertEqual(m_doc["required_axes"], ["standards", "spec"])
+        self.assertTrue(m_doc["fast_path_eligible"])
 
         # Adding a test file requires testing axis while preserving fast_path_eligible when no risk triggers fired
         (self.repo / "tests" / "app-check.ts").write_text("assert(true)\n", encoding="utf-8")
@@ -299,6 +301,33 @@ class ReviewGateTests(unittest.TestCase):
         )
         res_smell = self._run("verify", "--input", "-", stdin_text=smell_md)
         self.assertEqual(res_smell.returncode, 0, res_smell.stdout)
+
+    def test_changed_doc_files_and_optional_delivery_verification(self) -> None:
+        (self.repo / "docs" / "agents").mkdir(parents=True)
+        (self.repo / "docs" / "agents" / "delivery.md").write_text(
+            "# Delivery policy\n\n- Default mode: direct.\n- Remote CI: none.\n",
+            encoding="utf-8",
+        )
+        (self.repo / "docs" / "agents" / "review-rules.json").write_text(
+            json.dumps({"checks": [f"{sys.executable} -c 'print(1)'"], "ignore_paths": ["docs/ignored.md"]}),
+            encoding="utf-8",
+        )
+        (self.repo / "docs" / "guide.markdown").write_text("# Guide\n", encoding="utf-8")
+        (self.repo / "docs" / "ignored.md").write_text("# Ignored\n", encoding="utf-8")
+        (self.repo / "docs" / "notes.txt").write_text("plain text\n", encoding="utf-8")
+        (self.repo / "docs" / "readme.rst").write_text("rest text\n", encoding="utf-8")
+
+        pinned = self._run("pin", "--base", "main")
+        self.assertEqual(pinned.returncode, 0, pinned.stderr)
+        manifest = json.loads(pinned.stdout)
+        self.assertEqual(
+            manifest["changed_doc_files"],
+            ["docs/agents/delivery.md", "docs/guide.markdown"],
+        )
+        self.assertTrue(manifest["fast_path_eligible"])
+        self.assertEqual(manifest["required_axes"], ["standards", "spec"])
+        self.assertIsNone(manifest["delivery_note"])
+        self.assertEqual(manifest["layer0_status"], "pass")
 
 
 if __name__ == "__main__":

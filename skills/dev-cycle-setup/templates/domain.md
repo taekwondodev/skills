@@ -12,5 +12,5 @@ If these files do not exist yet, proceed silently without flagging them; `/domai
 ## Consumer rules
 
 - Read `GLOSSARY.md` (or relevant contexts from `GLOSSARY-MAP.md`) and relevant ADRs when touching domain concepts.
-- Use glossary terms consistently across issues, specs, tickets, and tests; avoid synonyms listed under `_Avoid_`.
+- Use glossary terms consistently for non-obvious domain distinctions across issues, specs, tickets, and tests; avoid synonyms listed under `_Avoid_`.
 - Surface contradictions against an existing ADR explicitly rather than overriding silently (for example: *Contradicts ADR-0007 (event-sourced orders). Worth reopening because...*).

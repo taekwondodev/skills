@@ -19,7 +19,7 @@ Read the approved behavior, acceptance criteria, architecture sketch (reuse sett
 
 1. Add or update tests per `testing`: extend existing owner fixtures before adding new test files, and remove superseded tests or unlocked test-only seams. For bug fixes, trace the root cause per [Fix Root Causes](../principles/references/verification-and-debugging.md#fix-root-causes) and verify the regression test fails before applying the fix.
 2. Implement within the selected boundaries, preserving authorization, validation, secure defaults, and secrets handling as you code.
-3. Update docs only when a user-facing contract, glossary term, qualifying ADR, or conditional `AGENTS.md` trigger changed; leave implementation details to code and tests.
+3. Update docs only when a user-facing contract, glossary term, qualifying ADR, or repo-wide boundary/counter-default rule in `AGENTS.md` (or an existing decision index) changed; delete obsolete doc sections when removing or replacing behavior, and leave implementation details to code and tests.
 4. Load specialists only for unresolved gaps: [investigation](../investigation/SKILL.md), [blast-radius](../blast-radius/SKILL.md), [architect](../architect/SKILL.md), [coding-standards](../coding-standards/SKILL.md), or [perf](../perf/SKILL.md). Escalate scope, public contract, or security changes to the user.
 5. Run relevant project checks during edits and the required suite/build at the unit boundary.
 6. Exercise the changed behavior against the real artifact per [Proportional proof](../principles/references/verification-and-debugging.md#proportional-proof). Report any unavailable or unproven checks explicitly.

@@ -27,7 +27,7 @@ Derive expected values from an artifact written **before** implementation:
 - Feature: one test per specified behavior, not one per branch.
 - Open-domain invariants (parsers, state machines, serialization, event orderings): prefer property, fuzz, or bounded exhaustive tests on the real implementation over piling up single-case examples, and keep uncovered bounds explicit. Running on the existing test runner is normal test work; adding a new test dependency or verifier requires user approval.
 - Test code larger than the code it covers is a signal to check whether the behavior list is inflated or tests are coupled to internals.
-- Scripts and harnesses that do not ship with the product get at most a single fixture smoke test.
+- Throwaway scripts and harnesses that do not ship with the product get at most a single fixture smoke test. Permanent repo-invariant enforcement tools (custom policy/AST lints, doc-integrity checks) earn focused positive and negative fixture coverage.
 
 ## File structure and coverage
 

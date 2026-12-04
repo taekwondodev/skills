@@ -16,7 +16,7 @@ Identify the concrete problem a rule solves and distinguish binding project requ
 - Internal API replacement and migrations: [migrations-and-concurrency.md](../principles/references/migrations-and-concurrency.md)
 - Mechanical enforcement and tooling: [automation-and-autonomy.md](../principles/references/automation-and-autonomy.md)
 
-Record approved rules in authoritative project config or policy rather than a duplicate checklist.
+Encode approved checkable rules in executable types, lint/policy rules, or tests and delete superseded prose checklists; keep a single prose owner only for rules that require judgment.
 
 ## Dependencies and APIs
 

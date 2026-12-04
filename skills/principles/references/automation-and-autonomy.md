@@ -15,8 +15,8 @@ Move non-trivial mechanical work from agents to tools and reserve agent effort f
 
 When the same correction recurs, encode it in a mechanism instead of repeating prose instructions.
 
-1. Check whether a type, lint rule, banned API, schema check, metadata flag, or script can enforce the lesson.
-2. Prefer the strongest feasible mechanism: unrepresentable type -> compile/lint/CI check -> canonical helper -> runtime check.
+1. Check whether a type, lint or custom policy/AST rule, banned API, schema check, doc-integrity test, metadata flag, or script can enforce the lesson.
+2. Prefer the strongest feasible mechanism: unrepresentable type -> compile/lint/doc-integrity/CI check -> canonical helper -> runtime check. Make lint and policy diagnostics self-teaching (name the violated rule, preferred replacement, and ADR when applicable) so zero-context agents learn at edit time, and delete superseded prose once mechanically enforced.
 3. When encoding a rule changes project tooling configuration or affects code outside the active diff, get user approval first.
 4. If the lesson requires judgment, keep the prose short and add one concrete failure example.
 
