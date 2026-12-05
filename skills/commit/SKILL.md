@@ -32,7 +32,7 @@ Format: Conventional Commits in plain English (no em-dashes, no trailing period 
 - **Local-only or no push approval:** stop and report the local commit hash and checks.
 - **PR route:** hand off to [pr](../pr/SKILL.md) if PR publication was requested.
 - **Direct route with push approval:** confirm the outgoing commit range belongs strictly to this delivery, push explicitly without force (`git push <remote> HEAD:refs/heads/<integration-branch>`), and confirm the push output matches the delivered commit.
-- **Issue closure (direct delivery only):** after push and required checks succeed (and closure is approved), post a concise completion comment and close the issue via `github-cli`. If push or checks fail, keep the issue open and report state.
+- **Issue closure (direct delivery only):** after push and required checks succeed (and closure is approved), post a concise completion comment, close the issue via `github-cli`, and strip readiness and activity labels per `docs/agents/triage-labels.md`. If push or checks fail, keep the issue open and report state.
 
 For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery).
 

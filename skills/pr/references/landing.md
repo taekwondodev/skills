@@ -29,10 +29,10 @@ Check worktrees recorded for this task against `git worktree list`:
 - **If dirty (uncommitted or untracked changes):** leave it untouched, report its path and dirty files, and skip branch deletion. Never force-delete uncommitted work.
 - If no worktree holds the task branch, delete the merged branch with `git branch -d <task-branch>` (use `-D` only after confirming the PR's merge commit is on the updated base).
 
-## 5. Verify issue closure
+## 5. Verify issue closure and clean labels
 
-For each expected closing issue, confirm it closed on merge (closing it only if GitHub did not auto-close it due to repo rules, and reporting its final state).
+For each expected closing issue, confirm it closed on merge (closing it only if GitHub did not auto-close it due to repo rules), strip readiness and activity labels per `docs/agents/triage-labels.md`, and report its final state.
 
 For an agent-facing return, use the `Delivery` shape in [agent-results.md](../../writing-for-agents/references/agent-results.md#delivery).
 
-Completion: PR is merged with merge SHA recorded, local base is updated (or blocker reported), clean worktrees/branch are removed without discarding dirty work, and closing issues are verified.
+Completion: PR is merged with merge SHA recorded, local base is updated (or blocker reported), clean worktrees/branch are removed without discarding dirty work, and closing issues are verified with workflow labels stripped.

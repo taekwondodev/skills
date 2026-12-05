@@ -18,10 +18,10 @@ Tools supply mechanical evidence; reviewers evaluate what tools cannot prove. Re
 
 Always run `python3 scripts/review_gate.py pin` (relative to this skill directory) first. It pins the scope, runs cached Layer 0 checks, and evaluates mechanical risk triggers without gating by diff size alone.
 
-- **Small change (per `dev-cycle` sizing):** review inline without loading [result-contract.md](references/result-contract.md) only when `pin` reports `fast_path_eligible: true` (zero mechanical risk triggers) and no agent caller requires structured output. If any mechanical risk trigger fired, exit the fast path and run `risk-gate`.
-- **Medium or large change (or any mechanical risk trigger):** load [result-contract.md](references/result-contract.md) and run an independent semantic reviewer after Layer 0 checks pass.
+- **Small fast path (per `dev-cycle`):** review inline without loading [result-contract.md](references/result-contract.md) only when `pin` reports `mechanical_triggers_clear: true`, all Small fast-path criteria hold (zero persisted-format, security/trust, external-contract, or concurrency boundaries), and no agent caller requires structured output. Otherwise exit the fast path.
+- **Medium, Large, or any mechanical trigger / high-risk boundary:** load [result-contract.md](references/result-contract.md) and run an independent semantic reviewer after Layer 0 checks pass.
   - Default: assign the semantic reviewer `standards`, `spec`, `testing` (when `changed_test_files` is non-empty), and [risk-gate.md](references/risk-gate.md).
-  - Parallel high-risk path: when mechanical risk triggers fired (or the change touches a security boundary, persisted format, shared external contract, or concurrency) and current check evidence does not already cover that risk path, dispatch [adversarial.md](references/adversarial.md) in parallel (owning [risk-gate.md](references/risk-gate.md#decide) and investigation) and assign the semantic reviewer `standards`, `spec`, and `testing` (when `changed_test_files` is non-empty).
+  - Parallel high-risk path: when mechanical risk triggers fired or the change touches a high-risk boundary and current check evidence does not already cover that risk path, dispatch [adversarial.md](references/adversarial.md) in parallel (owning [risk-gate.md](references/risk-gate.md#decide) and investigation) and assign the semantic reviewer `standards`, `spec`, and `testing` (when `changed_test_files` is non-empty).
 - **Direct adversarial request:** load [adversarial.md](references/adversarial.md) directly.
 - Report unavailable independence explicitly; an inline pass is never labeled independent.
 

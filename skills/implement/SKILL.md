@@ -10,9 +10,10 @@ Implement an approved spec, ticket, or agreed change. Start only when the user r
 
 ## 1. Establish the contract
 
-Read the approved behavior, acceptance criteria, architecture sketch (reuse settled designs without re-running `architect`), and security/compatibility constraints.
+Read the approved behavior, numbered acceptance criteria (`AC-1..AC-N` from the spec, ticket, or approved Alignment Brief), architecture sketch (reuse settled designs without re-running `architect`), and security/compatibility constraints.
 
-- For a small change without a spec or ticket, state the **expected line** per `testing` in the task notes (no separate artifact required for ad-hoc local fixes).
+- For a small change without a spec or ticket, state the **expected line** per `testing` in task notes (no separate artifact required for ad-hoc local fixes). For a Medium or Large change without recorded `AC-1..AC-N`, state concise numbered `AC-1..AC-N` before editing so `code-review` can trace them.
+- For **Large** sliced work on one PR, execute one slice at a time (`implement` -> run the slice's named exit check -> [code-review](../code-review/SKILL.md) -> [commit](../commit/SKILL.md) in `local-only` mode on the task branch). If a planned slice cannot meet its exit check, re-slice or escalate instead of collapsing slices into one monolithic commit. At a slice boundary before hitting context limits, stop cleanly with [handoff](../handoff/SKILL.md) carrying `AC-1..AC-N` and remaining slices (or publish [to-spec](../to-spec/SKILL.md) if handing off without a tracker spec) rather than compacting mid-edit.
 - Record the starting commit and review unit. Resolve delivery route and branch state through [delivery.md](../dev-cycle/references/delivery.md) when route or branch is unresolved.
 
 ## 2. Build and verify
@@ -26,9 +27,9 @@ Read the approved behavior, acceptance criteria, architecture sketch (reuse sett
 
 ## 3. Review and stop
 
-At the unit boundary, run `code-review` against the recorded starting commit and contract (inline for small changes; independent for medium/large). Resolve blocking findings via [closing-pass.md](../code-review/references/closing-pass.md). Record any dismissed smells concisely with their rationale.
+At the unit boundary, load [code-review](../code-review/SKILL.md) against the recorded starting commit and contract (passing numbered `AC-1..AC-N` when present). Resolve blocking findings via [closing-pass.md](../code-review/references/closing-pass.md). Record any dismissed smells concisely with their rationale.
 
-Stop with reviewed changes uncommitted. Load [commit](../commit/SKILL.md) or [pr](../pr/SKILL.md) only when the user requests committing or publishing.
+Stop with reviewed changes uncommitted (or after the approved `local-only` slice commit during a Large sliced run). Load [commit](../commit/SKILL.md) for non-slice commits or direct delivery, and [pr](../pr/SKILL.md) only when the user requests pushing or publishing.
 
 For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery).
 

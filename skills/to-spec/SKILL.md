@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # To Spec
 
-Synthesize already-settled context into a concise specification and publish it to the issue tracker. Do not run a fresh interview; load [grilling](../grilling/SKILL.md) (and [domain-modeling](../domain-modeling/SKILL.md) for domain terms) only for genuine unresolved gaps.
+Synthesize already-settled context into a deterministic, low-noise specification and publish it to the issue tracker. Do not run a fresh interview; load [grilling](../grilling/SKILL.md) (and [domain-modeling](../domain-modeling/SKILL.md) for domain terms) only for genuine unresolved gaps.
 
-Start only when the user requests a spec (directly or by approving a transition from `dev-cycle`). Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
+Start only when the user requests a spec, approves a `to-spec` transition from `dev-cycle`, or graduates a `wayfinder` map. Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
 
 ## Source material
 
@@ -16,13 +16,13 @@ Start only when the user requests a spec (directly or by approving a transition 
 - **Completed `wayfinder` map:** read `Decisions so far` plus the body and resolution comment of each closed child ticket.
 - Carry forward settled `architect` sketches, `investigation`/`prototype`/`blast-radius` evidence, and principles that changed actual decisions (such as [Experience First](../principles/references/automation-and-autonomy.md#experience-first) or [Migrate Callers and Converge](../principles/references/migrations-and-concurrency.md#migrate-callers-and-converge)).
 
-## Budget and grounding
+## Determinism and budget
 
-Aim for ~800 words excluding headings (use section guidelines below as signals to tighten repetition, not excuses to drop acceptance criteria).
+Keep specs `<=400` words excluding headings and code blocks (cut repetition and filler; never drop acceptance criteria or compatibility/rollback constraints).
 
-- Use the project's glossary vocabulary and respect existing ADRs.
-- Include **current file-path anchors** (marked as current orientation, not binding layout) where already discovered so `implement` does not re-explore from scratch. Inline short prototype snippets only when they capture a state machine, schema, or type shape more precisely than prose.
-- Apply [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) before creating a separate ADR.
+- **Fixed structure only:** emit only the template sections below in order. Never add `Summary`, `Background`, `Motivation`, `Risks`, `Implementation Plan`, or `Further Notes`. Add `## User Stories` only for multi-actor product UX.
+- **No filler or speculative internals:** one concrete fact per bullet or row; omit motivational framing, restatements across sections, and speculative internal helper/field names. Inline a short snippet only when a schema or state machine is clearer than prose.
+- Use the project's glossary vocabulary, respect existing ADRs, and apply [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) before creating a separate ADR.
 
 ## Publish
 
@@ -33,30 +33,29 @@ For an agent-facing return, use the `Delivery` shape in [agent-results.md](../wr
 ## Template
 
 ```markdown
-## Problem Statement
-<1 paragraph, <=80 words from the user's perspective.>
+## Problem & Outcome
+- **Now:** <1 sentence stating the concrete gap or failure today.>
+- **After:** <1 sentence stating the observable outcome from the user or caller perspective.>
+<!-- <=60 words total; no narrative backstory. -->
 
-## Solution
-<1 paragraph, <=120 words from the user's perspective.>
+## Acceptance Criteria
+- AC-1: <condition or input> -> <observable, verifiable outcome>
+- AC-2: <condition or input> -> <observable, verifiable outcome>
+<!-- One line per AC; numbered AC-N IDs for review traceability; no implementation steps. -->
 
-## User Stories
-1. As an <actor>, I want <feature>, so that <benefit>
-<!-- <=6 distinct user-visible outcomes -->
+## Design & Boundaries
+- <contract, invariant, compatibility/rollback rule, or non-obvious choice (`over <rejected> because <reason>` or ADR/map ref)> (anchor: `<path>`)
+<!-- <=8 single-line bullets; anchors non-binding. -->
 
-## Architecture
-<!-- <=6 bullets: caller-facing operations, owning components, boundaries, current file-path anchors, and rationale for selected shape -->
-
-## Implementation Decisions
-<!-- <=8 bullets: interfaces, schemas, contracts, settled dependencies (use coding-standards if unresolved), technical constraints -->
-
-## Testing Decisions
-<!-- <=6 bullets per testing skill: behavior-owning seams, pre-implementation expected behavior/values, prior art, OWASP security checks if applicable; leave apparatus outside -->
+## Verification Plan
+| AC / Risk | Seam | Expected check |
+| --- | --- | --- |
+| AC-1 | `<owner seam or module>` | <pre-implementation expected behavior/value or baseline> |
+<!-- 1 row per AC or risk group (include OWASP/rollback checks when applicable); never drop an AC to fit a row count; leave test apparatus outside. -->
 
 ## Out of Scope
-<!-- <=5 bullets -->
-
-## Further Notes
-<!-- <=80 words; omit if empty -->
+- <explicit exclusion>
+<!-- <=4 single-line bullets; omit section if empty. -->
 ```
 
 Completion: spec is published (updating the existing issue when applicable) with `ready-for-agent` label applied and verified.

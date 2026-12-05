@@ -59,7 +59,9 @@ class ReviewGateTests(unittest.TestCase):
         pinned = self._run("pin", "--base", "main")
         self.assertEqual(pinned.returncode, 0, pinned.stderr)
         manifest = json.loads(pinned.stdout)
-        self.assertTrue(manifest["fast_path_eligible"])
+        self.assertTrue(manifest["mechanical_triggers_clear"])
+        self.assertNotIn("fast_path_eligible", manifest)
+        self.assertIn("no persisted format", manifest["inline_review_gate"])
         self.assertEqual(manifest["required_axes"], ["standards", "spec"])
 
         review_md = (
@@ -100,7 +102,8 @@ class ReviewGateTests(unittest.TestCase):
         self.assertIn("security_path", rules)
         self.assertIn("concurrency_pattern", rules)
         self.assertNotIn("dangerous_exec_pattern", rules)  # doc-only .md must not trigger diff pattern
-        self.assertFalse(manifest["fast_path_eligible"])
+        self.assertFalse(manifest["mechanical_triggers_clear"])
+        self.assertIn("Inline forbidden", manifest["inline_review_gate"])
         self.assertEqual(manifest["required_axes"], ["standards", "spec", "adversarial"])
 
         # Repo override ignores security_path and concurrency_pattern, adds custom billing rule
@@ -119,6 +122,41 @@ class ReviewGateTests(unittest.TestCase):
         manifest2 = json.loads(pinned2.stdout)
         rules2 = {item["rule"] for item in manifest2["triggered_rules"]}
         self.assertEqual(rules2, {"billing_rule"})
+
+    def test_persisted_format_path_and_diff_triggers(self) -> None:
+        # Tracked diff mentioning a .jsonl store triggers persisted_format_pattern; docs do not
+        (self.repo / "src" / "app.py").write_text(
+            "def greet():\n    return 'deliveries.jsonl'\n",
+            encoding="utf-8",
+        )
+        (self.repo / "docs").mkdir(exist_ok=True)
+        (self.repo / "docs" / "ops.md").write_text(
+            "Backups copy deliveries.jsonl and sqlite3.connect examples.\n",
+            encoding="utf-8",
+        )
+        (self.repo / "docs" / "checkpoint.md").write_text("Checkpoint notes.\n", encoding="utf-8")
+        pinned = self._run("pin", "--base", "main")
+        self.assertEqual(pinned.returncode, 0, pinned.stderr)
+        manifest = json.loads(pinned.stdout)
+        self.assertFalse(manifest["mechanical_triggers_clear"])
+        self.assertIn("Inline forbidden", manifest["inline_review_gate"])
+        self.assertIn("adversarial", manifest["required_axes"])
+        self.assertEqual(
+            manifest["triggered_rules"],
+            [{"rule": "persisted_format_pattern", "kind": "diff", "match": "src/app.py"}],
+        )
+
+        # Persisted file extension and single-file persistence module trigger persisted_schema_path
+        (self.repo / "data").mkdir()
+        (self.repo / "data" / "deliveries.jsonl").write_text('{"id": 1}\n', encoding="utf-8")
+        (self.repo / "src" / "persistence.py").write_text("VERSION = 1\n", encoding="utf-8")
+        pinned2 = self._run("pin", "--base", "main")
+        self.assertEqual(pinned2.returncode, 0, pinned2.stderr)
+        manifest2 = json.loads(pinned2.stdout)
+        rules2 = {(item["rule"], item["match"]) for item in manifest2["triggered_rules"]}
+        self.assertIn(("persisted_schema_path", "data/deliveries.jsonl"), rules2)
+        self.assertIn(("persisted_schema_path", "src/persistence.py"), rules2)
+        self.assertNotIn(("persisted_schema_path", "docs/checkpoint.md"), rules2)
 
     def test_layer0_checks_run_cache_and_fail(self) -> None:
         counter = self.root / "counter.txt"
@@ -208,7 +246,9 @@ class ReviewGateTests(unittest.TestCase):
         doc.write_text("# Design\nInitial draft\n", encoding="utf-8")
         p_design = self._run("pin", "--mode", "design", "--target", "design.md")
         self.assertEqual(p_design.returncode, 0, p_design.stderr)
-        self.assertEqual(json.loads(p_design.stdout)["mode"], "design")
+        design_manifest = json.loads(p_design.stdout)
+        self.assertEqual(design_manifest["mode"], "design")
+        self.assertIn("Design review", design_manifest["inline_review_gate"])
 
         # Test fix-diff on uncommitted edits (both previously changed and newly touched file)
         (self.repo / "src" / "app.py").write_text("def greet():\n    return 'v1'\n", encoding="utf-8")
@@ -261,16 +301,16 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(m_doc["changed_test_files"], [])
         self.assertEqual(m_doc["changed_doc_files"], ["tests/README.md"])
         self.assertEqual(m_doc["required_axes"], ["standards", "spec"])
-        self.assertTrue(m_doc["fast_path_eligible"])
+        self.assertTrue(m_doc["mechanical_triggers_clear"])
 
-        # Adding a test file requires testing axis while preserving fast_path_eligible when no risk triggers fired
+        # Adding a test file requires testing axis while preserving mechanical_triggers_clear when no risk triggers fired
         (self.repo / "tests" / "app-check.ts").write_text("assert(true)\n", encoding="utf-8")
         pinned_test = self._run("pin", "--base", "main")
         self.assertEqual(pinned_test.returncode, 0, pinned_test.stderr)
         m_test = json.loads(pinned_test.stdout)
         self.assertEqual(m_test["changed_test_files"], ["tests/app-check.ts"])
         self.assertEqual(m_test["required_axes"], ["standards", "spec", "testing"])
-        self.assertTrue(m_test["fast_path_eligible"])
+        self.assertTrue(m_test["mechanical_triggers_clear"])
 
         # Skipping testing without waiver fails
         skipped_md = (
@@ -324,7 +364,7 @@ class ReviewGateTests(unittest.TestCase):
             manifest["changed_doc_files"],
             ["docs/agents/delivery.md", "docs/guide.markdown"],
         )
-        self.assertTrue(manifest["fast_path_eligible"])
+        self.assertTrue(manifest["mechanical_triggers_clear"])
         self.assertEqual(manifest["required_axes"], ["standards", "spec"])
         self.assertIsNone(manifest["delivery_note"])
         self.assertEqual(manifest["layer0_status"], "pass")

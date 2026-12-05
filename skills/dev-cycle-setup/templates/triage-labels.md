@@ -14,4 +14,4 @@ Category: `bug` or `enhancement`.
 - `parked`: default for new issues and tickets; also apply when the user explicitly parks work.
 - `in-flight`: apply when the user explicitly starts, resumes, or selects an issue as current work.
 
-Keep exactly one readiness label and one activity label per issue. When changing a dimension, replace its label in one update, preserve the other dimension and unrelated labels, then read back the result.
+Keep exactly one readiness label and one activity label per open issue. When changing a dimension, replace its label in one update, preserve the other dimension and unrelated labels, then read back the result. Strip readiness and activity labels when an issue closes (preserving category labels).
