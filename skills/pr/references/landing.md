@@ -31,7 +31,7 @@ Check worktrees recorded for this task against `git worktree list`:
 
 ## 5. Verify issue closure and clean labels
 
-For each expected closing issue, confirm it closed on merge (closing it only if GitHub did not auto-close it due to repo rules), strip active workflow labels (`in-flight`, `parked`, `ready-for-agent`, `needs-grilling`) while preserving category labels (`bug`, `enhancement`), and report its final state.
+For each expected closing issue, confirm it closed on merge (closing it only if GitHub did not auto-close it due to repo rules), strip readiness and activity labels per `docs/agents/triage-labels.md`, and report its final state.
 
 For an agent-facing return, use the `Delivery` shape in [agent-results.md](../../writing-for-agents/references/agent-results.md#delivery).
 

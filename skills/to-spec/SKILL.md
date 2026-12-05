@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Synthesize already-settled context into a concise specification and publish it to the issue tracker. Do not run a fresh interview; load [grilling](../grilling/SKILL.md) (and [domain-modeling](../domain-modeling/SKILL.md) for domain terms) only for genuine unresolved gaps.
 
-Start only when the user requests a spec, approves a spec-only pause (cross-session or quota boundary), or approves a Large transition from `dev-cycle`. Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
+Start only when the user requests a spec, approves a spec-only pause before implementation, or approves a Large transition from `dev-cycle`. Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
 
 ## Source material
 
@@ -40,10 +40,10 @@ For an agent-facing return, use the `Delivery` shape in [agent-results.md](../wr
 ## Acceptance Criteria
 - AC-1: <observable, verifiable behavior>
 - AC-2: <observable, verifiable behavior>
-<!-- Numbered AC-N IDs wire into code-review's review_gate.py --ac check. Add an optional ## User Stories section only for multi-actor product UX. -->
+<!-- Numbered AC-N IDs for review traceability. Add an optional ## User Stories section only for multi-actor product UX. -->
 
 ## Design & Boundaries
-<!-- <=8 bullets: caller-facing operations, contracts, schemas, invariants, owning components, non-binding current file-path anchors, and rationale for selected shape. Omit speculative internal helper names. -->
+<!-- <=8 bullets: caller-facing operations, contracts, schemas, invariants, owning components, non-binding current file-path anchors, and rationale for selected shape. -->
 
 ## Verification Plan
 <!-- <=6 bullets per testing skill: behavior-owning seams, pre-implementation expected behavior/values, baselines, OWASP checks if applicable; leave test apparatus outside. -->

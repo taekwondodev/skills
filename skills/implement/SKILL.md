@@ -13,7 +13,7 @@ Implement an approved spec, ticket, or agreed change. Start only when the user r
 Read the approved behavior, numbered acceptance criteria (`AC-1..AC-N` from the spec, ticket, or approved Alignment Brief), architecture sketch (reuse settled designs without re-running `architect`), and security/compatibility constraints.
 
 - For a small change without a spec or ticket, state the **expected line** per `testing` in the task notes (no separate artifact required for ad-hoc local fixes).
-- For **Large** sliced work on one PR, execute one vertical slice at a time (`implement` -> verify -> `code-review` -> [commit](../commit/SKILL.md) in `local-only` mode on the task branch). At a slice boundary when context is heavy or quota is low, stop cleanly with [handoff](../handoff/SKILL.md) for a fresh session rather than compacting mid-edit.
+- For **Large** sliced work on one PR, execute one vertical slice at a time (`implement` -> verify -> `code-review` -> [commit](../commit/SKILL.md) in `local-only` mode on the task branch). At a slice boundary before hitting context or session limits, stop cleanly with [handoff](../handoff/SKILL.md) for a fresh session rather than compacting mid-edit.
 - Record the starting commit and review unit. Resolve delivery route and branch state through [delivery.md](../dev-cycle/references/delivery.md) when route or branch is unresolved.
 
 ## 2. Build and verify
@@ -27,7 +27,7 @@ Read the approved behavior, numbered acceptance criteria (`AC-1..AC-N` from the 
 
 ## 3. Review and stop
 
-At the unit boundary, run `code-review` against the recorded starting commit and contract (inline for small changes; independent for medium/large), passing `--spec <path>` or `--ac AC-N` to `review_gate.py verify` whenever numbered `AC-1..AC-N` exist. Resolve blocking findings via [closing-pass.md](../code-review/references/closing-pass.md). Record any dismissed smells concisely with their rationale.
+At the unit boundary, run `code-review` against the recorded starting commit and contract (including numbered `AC-1..AC-N` when present; inline for small changes, independent for medium/large). Resolve blocking findings via [closing-pass.md](../code-review/references/closing-pass.md). Record any dismissed smells concisely with their rationale.
 
 Stop with reviewed changes uncommitted (or after the approved `local-only` slice commit during a Large sliced run). Load [commit](../commit/SKILL.md) for non-slice commits or direct delivery, and [pr](../pr/SKILL.md) only when the user requests pushing or publishing.
 

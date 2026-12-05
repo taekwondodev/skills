@@ -18,7 +18,7 @@ Start at `<file>`: <why first>.
 | <risk or gap> | <impact> | <mitigation> | `<file>` |
 
 ## Verification
-<!-- Record final-HEAD check commands, results, and review-gate verdict only (no mid-session review/retry diary). When Remote CI: none, note it briefly above the table instead of adding a check row. -->
+<!-- Record final-HEAD check commands, results, and review-gate verdict only. When Remote CI is none, note it in one line above the table instead of adding a check row. -->
 | Check | Result | Evidence |
 | --- | --- | --- |
 | `<command>` | passed / failed / not run | <brief output or link> |
@@ -36,4 +36,4 @@ Pick the lightest capture that answers the reviewer's main question:
 - **Compact comparison:** short table (<=5 columns).
 - **Small straightforward fix:** text-only summary or focused diff snippet.
 
-Keep prose outside tables, code blocks, and `<details>` concise (~150 words max). Reserve `<details>` for raw benchmark tables or long failure logs; never dump file-by-file module changelogs that mirror the Files changed tab.
+Keep prose outside tables, code blocks, and `<details>` concise (~150 words max). Reserve `<details>` for raw benchmark tables or long failure logs, not file-by-file changelogs.
