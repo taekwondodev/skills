@@ -59,7 +59,8 @@ class ReviewGateTests(unittest.TestCase):
         pinned = self._run("pin", "--base", "main")
         self.assertEqual(pinned.returncode, 0, pinned.stderr)
         manifest = json.loads(pinned.stdout)
-        self.assertTrue(manifest["fast_path_eligible"])
+        self.assertTrue(manifest["mechanical_triggers_clear"])
+        self.assertNotIn("fast_path_eligible", manifest)
         self.assertEqual(manifest["required_axes"], ["standards", "spec"])
 
         review_md = (
@@ -100,7 +101,7 @@ class ReviewGateTests(unittest.TestCase):
         self.assertIn("security_path", rules)
         self.assertIn("concurrency_pattern", rules)
         self.assertNotIn("dangerous_exec_pattern", rules)  # doc-only .md must not trigger diff pattern
-        self.assertFalse(manifest["fast_path_eligible"])
+        self.assertFalse(manifest["mechanical_triggers_clear"])
         self.assertEqual(manifest["required_axes"], ["standards", "spec", "adversarial"])
 
         # Repo override ignores security_path and concurrency_pattern, adds custom billing rule
@@ -261,16 +262,16 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(m_doc["changed_test_files"], [])
         self.assertEqual(m_doc["changed_doc_files"], ["tests/README.md"])
         self.assertEqual(m_doc["required_axes"], ["standards", "spec"])
-        self.assertTrue(m_doc["fast_path_eligible"])
+        self.assertTrue(m_doc["mechanical_triggers_clear"])
 
-        # Adding a test file requires testing axis while preserving fast_path_eligible when no risk triggers fired
+        # Adding a test file requires testing axis while preserving mechanical_triggers_clear when no risk triggers fired
         (self.repo / "tests" / "app-check.ts").write_text("assert(true)\n", encoding="utf-8")
         pinned_test = self._run("pin", "--base", "main")
         self.assertEqual(pinned_test.returncode, 0, pinned_test.stderr)
         m_test = json.loads(pinned_test.stdout)
         self.assertEqual(m_test["changed_test_files"], ["tests/app-check.ts"])
         self.assertEqual(m_test["required_axes"], ["standards", "spec", "testing"])
-        self.assertTrue(m_test["fast_path_eligible"])
+        self.assertTrue(m_test["mechanical_triggers_clear"])
 
         # Skipping testing without waiver fails
         skipped_md = (
@@ -324,7 +325,7 @@ class ReviewGateTests(unittest.TestCase):
             manifest["changed_doc_files"],
             ["docs/agents/delivery.md", "docs/guide.markdown"],
         )
-        self.assertTrue(manifest["fast_path_eligible"])
+        self.assertTrue(manifest["mechanical_triggers_clear"])
         self.assertEqual(manifest["required_axes"], ["standards", "spec"])
         self.assertIsNone(manifest["delivery_note"])
         self.assertEqual(manifest["layer0_status"], "pass")

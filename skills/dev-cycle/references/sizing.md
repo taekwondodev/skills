@@ -23,5 +23,5 @@ Reference for `Ground, size, and check clarity` in [dev-cycle](../SKILL.md). Rea
 ## Signals that do not raise size
 
 - The change feels architecturally important or has a long issue discussion.
-- Touching a persisted format, security boundary, or concurrency path within one clean reviewable unit (raises review rigor via `code-review`, not execution size).
+- Touching a persisted format, security boundary, external contract, or concurrency path within one clean reviewable unit (raises alignment and `code-review` rigor, not execution size).
 - A diagram, ADR, or extra verification tool could be built (extra apparatus is a separate user decision).
