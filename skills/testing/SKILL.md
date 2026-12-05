@@ -17,8 +17,8 @@ Design proportional tests from pre-implementation expectations and keep test sui
 
 Derive expected values from an artifact written **before** implementation:
 
-- the spec's Testing Decisions;
-- the ticket's acceptance criteria;
+- the spec's Verification Plan;
+- the ticket's or approved Alignment Brief's acceptance criteria (`AC-1..AC-N`);
 - for a small change with neither, the **expected line**: one or two sentences stating observed behavior before and required behavior after, taken from the user's request or confirmed before coding. Ask only when required behavior is missing or ambiguous.
 
 ## Proportion and tooling

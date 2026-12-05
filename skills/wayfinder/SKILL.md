@@ -17,7 +17,7 @@ Wayfinder is planning by default (the only action-oriented exception is `Prerequ
 
 ## Map and ticket structure
 
-- **Map issue (`wayfinder:map`):** An index, not a store. Never list open tickets in its body (query live children instead). Sections: `## Destination`, `## Notes` (artifact pointers and specialist triggers), `## Decisions so far` (one-line gist + link per resolved ticket, plus pre-charted settled choices and disclosed technical choices), `## Not yet specified` (fog of war), `## Out of scope`.
+- **Map issue (`wayfinder:map`):** An index, not a store. Never list open tickets in its body (query live children instead). Sections: `## Destination`, `## Notes` (compact bullet index of baselines, thresholds, artifact/ADR pointers, and specialist triggers; never multi-paragraph prose dumps), `## Decisions so far` (one-line gist + link per resolved ticket, plus pre-charted settled choices and disclosed technical choices), `## Not yet specified` (fog of war), `## Out of scope`.
 - **Child tickets:** Short `## Question` body, one type label below, plus state labels from `docs/agents/triage-labels.md`. Wire dependencies using native issue blocking so the frontier (open, unblocked, unclaimed children) stays queryable. Claim by assigning before starting; record the answer in a resolution comment when closing.
 
 ## Ticket types

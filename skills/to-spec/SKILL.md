@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Synthesize already-settled context into a concise specification and publish it to the issue tracker. Do not run a fresh interview; load [grilling](../grilling/SKILL.md) (and [domain-modeling](../domain-modeling/SKILL.md) for domain terms) only for genuine unresolved gaps.
 
-Start only when the user requests a spec (directly or by approving a transition from `dev-cycle`). Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
+Start only when the user requests a spec, approves a spec-only pause (cross-session or quota boundary), or approves a Large transition from `dev-cycle`. Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
 
 ## Source material
 
@@ -18,9 +18,10 @@ Start only when the user requests a spec (directly or by approving a transition 
 
 ## Budget and grounding
 
-Aim for ~800 words excluding headings (use section guidelines below as signals to tighten repetition, not excuses to drop acceptance criteria).
+Aim for ~500 words excluding headings (use section limits below to cut repetition, never to drop acceptance criteria).
 
 - Use the project's glossary vocabulary and respect existing ADRs.
+- Describe observable contracts, invariants, and boundaries; do not pre-name speculative internal helpers or fields that belong to implementation.
 - Include **current file-path anchors** (marked as current orientation, not binding layout) where already discovered so `implement` does not re-explore from scratch. Inline short prototype snippets only when they capture a state machine, schema, or type shape more precisely than prose.
 - Apply [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) before creating a separate ADR.
 
@@ -33,30 +34,25 @@ For an agent-facing return, use the `Delivery` shape in [agent-results.md](../wr
 ## Template
 
 ```markdown
-## Problem Statement
-<1 paragraph, <=80 words from the user's perspective.>
+## Problem & Outcome
+<1 paragraph, <=120 words from the user or caller perspective.>
 
-## Solution
-<1 paragraph, <=120 words from the user's perspective.>
+## Acceptance Criteria
+- AC-1: <observable, verifiable behavior>
+- AC-2: <observable, verifiable behavior>
+<!-- Numbered AC-N IDs wire into code-review's review_gate.py --ac check. Add an optional ## User Stories section only for multi-actor product UX. -->
 
-## User Stories
-1. As an <actor>, I want <feature>, so that <benefit>
-<!-- <=6 distinct user-visible outcomes -->
+## Design & Boundaries
+<!-- <=8 bullets: caller-facing operations, contracts, schemas, invariants, owning components, non-binding current file-path anchors, and rationale for selected shape. Omit speculative internal helper names. -->
 
-## Architecture
-<!-- <=6 bullets: caller-facing operations, owning components, boundaries, current file-path anchors, and rationale for selected shape -->
-
-## Implementation Decisions
-<!-- <=8 bullets: interfaces, schemas, contracts, settled dependencies (use coding-standards if unresolved), technical constraints -->
-
-## Testing Decisions
-<!-- <=6 bullets per testing skill: behavior-owning seams, pre-implementation expected behavior/values, prior art, OWASP security checks if applicable; leave apparatus outside -->
+## Verification Plan
+<!-- <=6 bullets per testing skill: behavior-owning seams, pre-implementation expected behavior/values, baselines, OWASP checks if applicable; leave test apparatus outside. -->
 
 ## Out of Scope
 <!-- <=5 bullets -->
 
 ## Further Notes
-<!-- <=80 words; omit if empty -->
+<!-- <=60 words; omit if empty -->
 ```
 
 Completion: spec is published (updating the existing issue when applicable) with `ready-for-agent` label applied and verified.
