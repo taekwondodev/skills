@@ -19,23 +19,27 @@ Stay active across turns for the current task until reset by a new task request.
 
 Gather the read-only evidence needed to understand the task before sizing or editing (inspect relevant code, reproduce a bug, or measure a performance baseline).
 
-Size from grounded evidence by **execution span** rather than from risk alone or the initial prompt. High-risk or hard-to-reverse boundaries (persisted formats, security/trust boundaries, concurrency, external contracts) always require independent `code-review` (`risk-gate` / `adversarial`) regardless of size, and require pausing at an Alignment Brief before editing unless compatibility, rollback, and contract behavior are already settled. Default to **small** when grounded evidence fits the small signals; read [sizing.md](references/sizing.md) when uncertain.
+Route by **execution span**, **risk**, and **clarity** from grounded evidence rather than from the initial prompt alone. Read [sizing.md](references/sizing.md) when uncertain.
 
-| Size | Signals | Route and proof |
+High-risk boundaries are **persisted formats, security/trust boundaries, external contracts, and concurrency**. They never take the Small fast path and never inflate execution span to Large on their own.
+
+| Route | Qualifying criteria | Procedure |
 |---|---|---|
-| **Small** | one behavior, few files, no non-obvious design choice | Fast path (pause at Alignment Brief first if an open fork or unsettled high-risk boundary exists): reproduce, state expected line per `testing`, add regression test, implement, run relevant suite/build, `code-review` (inline when low-risk; independent on high-risk boundaries) |
-| **Medium** | one coherent reviewable unit and single session across modules, internal contract, or non-obvious design choice | Clarity gate -> optional [to-spec](../to-spec/SKILL.md) (for cross-session handoff, pausing before implementation, or requested) -> [implement](../implement/SKILL.md) -> independent `code-review` |
-| **Large** | exceeds one clean reviewable unit or one context window (multi-subsystem refactor, new bounded context, or multi-session scope) | Confirm size with user -> **Large + Fog:** [wayfinder](../wayfinder/SKILL.md) -> [to-spec](../to-spec/SKILL.md); **Large + Clear:** Alignment Brief (with 2-4 vertical slices) -> compact [to-spec](../to-spec/SKILL.md) (default; skip only if user opts out) -> slice-by-slice [implement](../implement/SKILL.md) on one PR (or [to-tickets](../to-tickets/SKILL.md) when separate PRs/sessions are requested) |
+| **Small (fast path)** | **All must hold:** one behavior, few files, reversible, zero high-risk boundaries, no non-obvious design choice, and no open user-owned fork | No pause required: reproduce, state expected line per [testing](../testing/SKILL.md), add regression test, implement, run relevant suite/build, load [code-review](../code-review/SKILL.md) |
+| **Medium** | Fits one clean reviewable unit and single session (multi-module change, internal contract, non-obvious design choice, or focused high-risk boundary) | Alignment Brief -> [implement](../implement/SKILL.md) -> independent [code-review](../code-review/SKILL.md) |
+| **Large** | Exceeds one clean reviewable unit or one context window (multi-subsystem refactor, new bounded context, or multi-session scope) | Confirm size -> **Large + Fog:** [wayfinder](../wayfinder/SKILL.md) -> [to-spec](../to-spec/SKILL.md); **Large + Clear:** Alignment Brief (with 2-4 slices and exit checks) -> slice-by-slice [implement](../implement/SKILL.md) on one PR |
 
-Separate clarity from size using [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human):
+Same-session Medium and Large + Clear runs execute from the approved Alignment Brief without a tracker spec. Load [to-spec](../to-spec/SKILL.md) only when pausing before implementation, handing off across sessions, graduating [wayfinder](../wayfinder/SKILL.md), splitting into separate tickets/PRs via [to-tickets](../to-tickets/SKILL.md), or requested.
 
-- **Clear or 1-2 open forks (default for Medium/Large, or Small with an open fork or unsettled high-risk boundary):** Do not load `grilling`. Present a concise **Alignment Brief** before publishing a spec or writing code:
-  - **Size and scope:** classified size and affected area
+Separate clarity from span using [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human):
+
+- **Clear or 1-2 open forks (Medium and Large + Clear):** Do not load `grilling`. Present a concise **Alignment Brief** before publishing specs or writing code:
+  - **Size and scope:** route (`Medium` or `Large`) and affected area
   - **Settled:** choices already made by the user in this conversation
-  - **Proposed choices:** technical or architectural choices you selected and why (decide and disclose)
-  - **Acceptance criteria and slices:** numbered `AC-1..AC-N` for Medium/Large, plus 2-4 proposed vertical slices for Large
+  - **Proposed choices:** technical or architectural choices you selected and why (decide and disclose, including compatibility and rollback for high-risk boundaries)
+  - **Acceptance criteria and slices:** numbered `AC-1..AC-N`; for Large, 2-4 vertical slices where each slice names its checkable exit state per [Sequence Verifiable Units](../principles/references/migrations-and-concurrency.md#sequence-verifiable-units) (full suite green, or scoped check for an internal migration phase with full-suite convergence on the final slice per [Migrate Callers and Converge](../principles/references/migrations-and-concurrency.md#migrate-callers-and-converge))
   - **Open forks:** remaining user-owned tradeoffs (omit if none)
-  - **Next step:** ask for one confirmation before editing or publishing (after confirmation: `implement` without a separate tracker spec for same-session Medium; compact `to-spec` + slice-by-slice `implement` with local slice commits for Large; or `to-spec` only when pausing before implementation)
+  - **Next step:** ask for one confirmation before editing or publishing (disclosing `local-only` slice commits for Large)
 - **Genuine fog (3+ interdependent open user-owned decisions):** Escalate to [grilling](../grilling/SKILL.md) (or [wayfinder](../wayfinder/SKILL.md) if multi-session). Skip `grilling` whenever prior discussion already settled the direction.
 
 Bound verification effort to failure cost per [Proportional proof](../principles/references/verification-and-debugging.md#proportional-proof).
@@ -57,7 +61,7 @@ Load `github-cli` before GitHub operations.
 
 ## Decisions, delegation, and delivery
 
-- Classify choices per [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human). For Medium and Large work (and Small work with an open fork or unsettled high-risk boundary), pause at the Alignment Brief (or at the `grilling` confirmation when escalated) before publishing specs or writing code unless the user already approved an Alignment Brief, spec, or ticket for this exact scope; urgency or action phrases (such as "fix it now" or "take it from here") do not waive this pause. Once the user approves the proposed transition, proceed through the approved steps (`implement`, or `to-spec` and slice-by-slice `implement`) without adding an extra checkpoint between them. `architect` proceeds without an automatic checkpoint unless requested (still bounded by approved scope/contracts).
+- Classify choices per [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human). Outside the Small fast path, pause at the Alignment Brief (or at the `grilling` confirmation when escalated) before publishing specs or writing code unless the user already approved an Alignment Brief, spec, or ticket for this exact scope; existing repo docs and urgency phrases (such as "fix it now" or "take it from here") do not waive this pause. Once the user approves the proposed transition, proceed through the approved steps (`implement`, or `to-spec` and `implement` when a spec was requested) without adding an extra checkpoint between them. `architect` proceeds without an automatic checkpoint unless requested (still bounded by approved scope/contracts).
 - Keep one coordinator responsible for synthesis, external writes, and final verification. Delegate independent research or reviews with explicit scope, accessible paths, write boundaries, and completion criteria. Use isolated worktrees for concurrent writers.
 - Before implementation or delivery, resolve route and branch state via [delivery.md](references/delivery.md) (skip for trivial local-only edits when branch/route is already clear). [commit](../commit/SKILL.md) owns commits and direct delivery; load [pr](../pr/SKILL.md) for every PR creation, update, or landing.
 - For agent-facing returns, follow [agent-results.md](../writing-for-agents/references/agent-results.md) without wrapping in duplicate prose.

@@ -20,7 +20,10 @@ from typing import Any
 
 BUILT_IN_PATH_RULES: list[tuple[str, str]] = [
     ("security_path", r"(^|/)(auth|security|crypto|permissions|rbac|acl|oauth|sandbox)(/|$)"),
-    ("persisted_schema_path", r"(^|/)(migrations|schema)(/|$)|\.(sql|prisma|proto|avsc)$"),
+    (
+        "persisted_schema_path",
+        r"(^|/)(migrations|schema|persistence)(/|$)|(^|/)(persistence|wal|checkpoint)\.(?!md$|markdown$|txt$|rst$)[^/]+$|\.(sql|prisma|proto|avsc|jsonl|ndjson|sqlite|sqlite3|db)$",
+    ),
     ("external_contract_path", r"(^|/)(openapi|swagger)\.[^/]+$|\.(graphql|gql)$"),
     (
         "dependency_lockfile_path",
@@ -37,6 +40,10 @@ BUILT_IN_DIFF_RULES: list[tuple[str, str]] = [
     (
         "dangerous_exec_pattern",
         r"\b(eval\s*\(|exec\s*\(|subprocess\.Popen|os\.system|child_process\.exec|unsafe\s*\{|DROP\s+TABLE|ALTER\s+TABLE)\b",
+    ),
+    (
+        "persisted_format_pattern",
+        r"\.(jsonl|ndjson|sqlite|sqlite3)\b|\b(sqlite3\.connect|from\s+sqlite3\s+import|pickle\.(load|loads|dump|dumps)|shelve\.open)\b",
     ),
 ]
 
@@ -421,6 +428,7 @@ def cmd_pin(args: argparse.Namespace) -> int:
             "triggered_rules": [],
             "required_axes": ["standards", "spec"],
             "mechanical_triggers_clear": True,
+            "inline_review_gate": "Design review: run independent review for Medium, Large, or high-risk changes.",
             "layer0_status": "none_configured",
             "layer0_checks": [],
             "delivery_note": read_delivery_note(repo_root),
@@ -485,6 +493,11 @@ def cmd_pin(args: argparse.Namespace) -> int:
         "triggered_rules": triggered,
         "required_axes": required_axes,
         "mechanical_triggers_clear": not risk_triggered,
+        "inline_review_gate": (
+            "Inline allowed only on Small low-risk fast path (no persisted format, security/trust boundary, external contract, or concurrency)."
+            if not risk_triggered
+            else "Inline forbidden: mechanical risk triggers fired; run independent review with adversarial axis."
+        ),
         "snapshot_saved": snapshot_saved,
         "layer0_status": layer0_status,
         "layer0_checks": layer0_checks,
