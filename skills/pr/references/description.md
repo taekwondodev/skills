@@ -1,42 +1,54 @@
 # PR Description
 
-Give reviewers the outcome, changed behavior, non-obvious risks, and final-HEAD verification evidence. A repository PR template overrides these defaults; preserve existing human edits on updates.
+Write for a human reviewing and merging the PR, not as a resume of the work. Keep the body minimal. A repository PR template overrides these defaults; preserve existing human edits on updates.
 
-## Content rules
+## Core rules
 
-Scale the description to the change: a small, low-risk fix needs only the outcome, verification evidence, and issue reference; add change breakdown, a reading entry point, and risks as scope or risk grows.
+- **Omit verification and recap:** never include test commands, pass/fail logs, CI status, file-by-file changelogs, or work summaries.
+- **Surface only surprises:** call out spec deviations, judgment calls made in open gaps, or risks that need human eyes.
+- **Omit empty parts:** drop `Start at` on single-file PRs and drop `Needs your eyes` when none exist.
 
-- **Explain behavior, not the diff:** state the concrete problem and resulting behavior. Omit file-by-file diff narration, test-by-test lists, mid-session retry history, restatements across sections, and speculative follow-ups.
-- **Guide multi-file review:** when a PR spans multiple files, include `Start at <file>: <why first>` so reviewers know where to begin.
-- **Report truthful verification:** list only final-HEAD commands, actual outcomes, and review-gate verdicts, keeping local checks distinct from remote CI (when `Remote CI` is `none`, note it in one line).
-- **Match format to volume:** use plain bullets for one or two items and a compact table only when comparing multiple entries.
+## Choose the shape
 
-## Default shape
+### After a spec or ticket
 
-Start with the sections the change needs and omit empty ones; add a focused note (such as migration steps or benchmarks) only when reviewers need it to evaluate the change.
+The spec already owns the problem, outcome, and acceptance criteria. Do not repeat them.
 
 ```markdown
-## Why
-<Concrete problem and resulting behavior.>
+Closes #N
 
-## Changes
-<Brief behavioral outline, focused diff/output, compact table, or visual.>
-Start at `<file>`: <why first>.
+<one visual, omitted if trivial>
 
-## Risks and attention
-- <risk or gap>: <impact>; guarded by <mitigation> (`<file>`)
+Start at `<file>`
 
-## Verification
-- `<command>`: passed / failed / not run (<brief count, SHA, or link>)
-
-<Closes #N or Refs #N>
+**Needs your eyes**
+- <deviation from spec, judgment call in a gap, or risky edge case>
 ```
 
-## Optional visuals and details
+Reference every covered issue: use `Closes #N` for fully resolved issues targeting the default branch, or `Refs #N` for partial work, non-default bases, or keeping the issue open.
 
-Plain prose or a focused diff snippet is the default. Add a capture only when it answers the reviewer's main question faster than text:
+### Without a spec
 
-- **CLI or command output:** compact output or before/after diff (skip re-running base on another branch when existing output or a focused diff is already clear).
-- **UI or terminal UI:** screenshot or rendered frame with descriptive alt text.
-- **State transitions or architecture flow:** compact Mermaid diagram focused on one question.
-- **Raw logs or benchmarks:** place long raw outputs inside `<details>`, never file-by-file changelogs.
+The PR is the only record of intent. State what changed in 1-2 lines (`Before`/`After` or one sentence on why).
+
+```markdown
+**Before:** <current behavior or problem>
+**After:** <new behavior>
+
+<one visual, omitted if trivial>
+
+Start at `<file>`
+
+**Needs your eyes**
+- <non-obvious tradeoff or risk>
+```
+
+## Visuals
+
+When structure or flow is not obvious from a tiny 1-2 file diff, include the single smallest GitHub-native markdown visual that makes the shape of the change clear:
+
+- **Logic or branching:** short pseudocode with `+`/`-` markers.
+- **Control flow or wiring:** indented call tree with `+`/`-` markers.
+- **UI or module structure:** component tree with `+`/`-` markers, or a screenshot with alt text for visual UI changes.
+- **Refactor or file layout:** annotated file tree with `+`/`-` markers.
+- **Multi-actor or state flow:** small Mermaid diagram focused on one interaction.

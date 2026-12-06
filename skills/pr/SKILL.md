@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Create, update, or land pull requests with clear, reviewer-focused descriptions.
+description: Create, update, or land pull requests with minimal, human-focused descriptions.
 disable-model-invocation: true
 ---
 
@@ -22,22 +22,17 @@ Confirm verification and `code-review` cover the complete PR diff. If uncommitte
 
 ## 3. Draft the description
 
-Load [description.md](references/description.md) and draft the PR body from the verified diff, issue, and actual checks.
-
-- Reference every covered implementation issue (use `Closes #N` for fully resolved issues targeting the default branch; non-closing refs for partial work, non-default bases, or when asked to keep open).
-- Keep the issue open until the PR actually merges.
+Load [description.md](references/description.md) and draft the PR body from the verified diff and any linked spec or issue. Keep linked issues open until the PR actually merges.
 
 ## 4. Publish or update
 
 1. Push the verified head to the source remote without force.
 2. Create or update the PR via `github-cli` using explicit `--repo`, `--head`, `--base`, `--title`, and `--body-file` (use `--draft` only when requested or when review/checks are incomplete).
-3. Verify the PR URL, head SHA, state, and any remote CI check summary from the response (skip CI queries and waiting when `docs/agents/delivery.md` records `Remote CI: none`; issue a single view call only if creation/edit output omitted required fields). Keep local check evidence distinct from remote CI.
+3. Verify the PR URL, head SHA, and state from the response (issue a single view call only if creation/edit output omitted required fields).
 
-## 5. Land only if requested
+## 5. Return or land
 
-- If the user asked to **open or update** the PR, stop and return the PR URL, summary, and check status. Do not prompt to land unless the user asked to land.
+- If the user asked to **open or update** the PR, stop and reply with only the PR URL (plus any blocker if publish was incomplete). Do not repeat the PR body or summarize the work, and do not prompt to land unless asked.
 - If the user asked to **land** the PR, load [landing.md](references/landing.md).
 
-For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery).
-
-Completion: PR state, URL, head SHA, issue links, and check states are verified and reported.
+Completion: PR is published or updated (URL, head SHA, and state verified) with only the PR URL and any blockers returned, or landed via [landing.md](references/landing.md).
