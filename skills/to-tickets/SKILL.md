@@ -21,13 +21,15 @@ Completing all tickets must deliver the approved spec, neither less nor more. Ev
 3. **Draft vertical slices:**
    - Each slice delivers an independently verifiable end-to-end path across its touched components, carrying its share of the spec's Verification Plan and a concrete exit check per [Sequence Verifiable Units](../principles/references/migrations-and-concurrency.md#sequence-verifiable-units).
    - Add real `blocked_by` edges only when a ticket genuinely requires another ticket's concrete output (not merely preferred order).
-   - Keep tickets `<=200` words each excluding headings and code blocks: emit only the template sections below (never add `Background`, `Context`, `Implementation Plan`, `Notes`, or `Blocked by`), reuse the parent spec's exact `AC-<k>` IDs directly without restating parent spec prose, and omit speculative internal helper/field names.
+   - Keep each ticket focused on its slice: reuse the parent spec's exact `AC-<k>` IDs without restating parent prose, and omit implementation steps or speculative internal helper/field names.
 4. **Confirm breakdown:** If the user already approved the slice breakdown in a `dev-cycle` Alignment Brief, proceed directly to step 5; otherwise present numbered tickets showing Title, Delivers, Blocked by, Exit check, and Why separate, and adjust until approved.
 5. **Verify coverage and publish:** Check bidirectional traceability with the spec, then publish in dependency order (blockers first) via `github-cli` using native sub-issues and blocking dependencies per `docs/agents/issue-tracker.md` without duplicating blockers in the ticket body. Apply `ready-for-agent` and default activity labels; preserve the parent spec untouched aside from sub-issue links.
 
 For an agent-facing return, use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery) listing each published ticket and its blockers (or the one-slice no-op reason).
 
-## Ticket template
+## Default template
+
+Start from this shape and omit unused sections; add a short boundary or constraint note only when this slice introduces a contract not already stated in the parent spec.
 
 ```markdown
 ## Parent
@@ -35,13 +37,13 @@ For an agent-facing return, use the `Delivery` shape in [agent-results.md](../wr
 <!-- Omit section if none. -->
 
 ## Scope
-- **Delivers:** <1 sentence stating the observable end-to-end behavior of this slice.>
+- **Delivers:** <observable end-to-end behavior of this slice>
 - **Anchors (non-binding):** `<path>`, `<path>`
-<!-- Optional: inline a short schema/interface snippet here only when this slice defines a shared boundary for downstream/parallel tickets. -->
+<!-- Inline a short schema or interface snippet only when this slice defines a shared boundary for downstream or parallel tickets. -->
 
 ## Acceptance Criteria
-- AC-<k>: <single-line observable, verifiable behavior matching parent spec AC-<k>>
-- AC-<m>: <single-line observable, verifiable behavior matching parent spec AC-<m>>
+- AC-<k>: <observable, verifiable behavior matching parent spec AC-<k>>
+- AC-<m>: <observable, verifiable behavior matching parent spec AC-<m>>
 
 ## Exit Check
 - <verification seam or command and expected outcome: full suite green, or scoped migration check>

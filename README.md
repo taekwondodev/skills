@@ -41,7 +41,7 @@ This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NO
 | [coding-standards](skills/coding-standards/SKILL.md) | Resolve coding-policy, dependency, or external API choices from verified evidence. |
 | [blast-radius](skills/blast-radius/SKILL.md) | Trace affected callers, consumers, and contracts beyond the immediate diff. |
 | [commit](skills/commit/SKILL.md) | Create scoped commits and perform authorized direct delivery. |
-| [pr](skills/pr/SKILL.md) | Create, update, or land pull requests with concise visual explanations. |
+| [pr](skills/pr/SKILL.md) | Create, update, or land pull requests with clear, reviewer-focused descriptions. |
 | [principles](skills/principles/SKILL.md) | Index of engineering principles grouped into 5 thematic references. |
 
 ## Investigation, diagnostics, and performance

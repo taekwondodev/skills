@@ -1,46 +1,42 @@
 # PR Description
 
-Give reviewers the outcome, changed behavior, risks, and verification at a glance. A repository PR template overrides this skeleton; omit empty optional sections.
+Give reviewers the outcome, changed behavior, non-obvious risks, and final-HEAD verification evidence. A repository PR template overrides these defaults; preserve existing human edits on updates.
 
-## Determinism and budget
+## Content rules
 
-Keep PR bodies `<=350` words total excluding code blocks and raw `<details>` logs/benchmarks.
+Scale the description to the change: a small, low-risk fix needs only the outcome, verification evidence, and issue reference; add change breakdown, a reading entry point, and risks as scope or risk grows.
 
-- **Fixed structure only:** emit only the 4 sections below in order. Never add `Summary`, `Motivation`, `Background`, `Testing Notes`, `Checklist`, or file-by-file diff narration.
-- **Short cells, no filler:** keep table cells to one concise phrase (`<=20` words); drop restatements across sections, test-by-test lists, mid-session retry history, and speculative follow-ups.
-- **No decorative visuals:** add a visual only when it explains a behavior or flow faster than a 3-row table. Reserve `<details>` for raw benchmark tables or long failure logs, never file-by-file changelogs.
+- **Explain behavior, not the diff:** state the concrete problem and resulting behavior. Omit file-by-file diff narration, test-by-test lists, mid-session retry history, restatements across sections, and speculative follow-ups.
+- **Guide multi-file review:** when a PR spans multiple files, include `Start at <file>: <why first>` so reviewers know where to begin.
+- **Report truthful verification:** list only final-HEAD commands, actual outcomes, and review-gate verdicts, keeping local checks distinct from remote CI (when `Remote CI` is `none`, note it in one line).
+- **Match format to volume:** use plain bullets for one or two items and a compact table only when comparing multiple entries.
 
-## Skeleton
+## Default shape
+
+Start with the sections the change needs and omit empty ones; add a focused note (such as migration steps or benchmarks) only when reviewers need it to evaluate the change.
 
 ```markdown
 ## Why
-<1-2 sentences, <=50 words: concrete problem and resulting behavior.>
+<Concrete problem and resulting behavior.>
 
 ## Changes
-<Compact table, focused diff/output, or visual + 1-sentence caption.>
+<Brief behavioral outline, focused diff/output, compact table, or visual.>
 Start at `<file>`: <why first>.
 
 ## Risks and attention
-<!-- Omit section if no non-obvious risks or attention points exist; <=4 rows. -->
-| Risk | Consequence | Guard | Where |
-| --- | --- | --- | --- |
-| <risk or gap> | <impact> | <mitigation> | `<file>` |
+- <risk or gap>: <impact>; guarded by <mitigation> (`<file>`)
 
 ## Verification
-<!-- Final-HEAD commands, exit results, and review-gate verdict only. When Remote CI is none, note it in one line above the table instead of adding a row. -->
-| Check | Result | Evidence |
-| --- | --- | --- |
-| `<command>` | passed / failed / not run | <brief count, SHA, or link> |
+- `<command>`: passed / failed / not run (<brief count, SHA, or link>)
 
 <Closes #N or Refs #N>
 ```
 
-## Choosing a visual
+## Optional visuals and details
 
-Pick the lightest capture that answers the reviewer's main question:
+Plain prose or a focused diff snippet is the default. Add a capture only when it answers the reviewer's main question faster than text:
 
-- **CLI / command output:** paste head output or a compact before/after diff (skip switching branches to re-run base if existing output or a focused diff already makes the change clear).
-- **UI / terminal UI:** screenshot or final rendered frame with descriptive alt text.
-- **Flow / architecture / state transitions:** Mermaid diagram (<=8 nodes, short domain labels, 1 question per diagram).
-- **Compact comparison:** short table (<=4 columns, <=6 rows).
-- **Small straightforward fix:** 1-3 bullet change outline or focused diff snippet.
+- **CLI or command output:** compact output or before/after diff (skip re-running base on another branch when existing output or a focused diff is already clear).
+- **UI or terminal UI:** screenshot or rendered frame with descriptive alt text.
+- **State transitions or architecture flow:** compact Mermaid diagram focused on one question.
+- **Raw logs or benchmarks:** place long raw outputs inside `<details>`, never file-by-file changelogs.

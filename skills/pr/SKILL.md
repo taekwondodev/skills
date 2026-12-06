@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Create, update, or land pull requests with concise visual explanations.
+description: Create, update, or land pull requests with clear, reviewer-focused descriptions.
 disable-model-invocation: true
 ---
 
@@ -22,7 +22,7 @@ Confirm verification and `code-review` cover the complete PR diff. If uncommitte
 
 ## 3. Draft the description
 
-Load [description.md](references/description.md) and draft the PR body from the verified diff, issue, and actual checks (preserving any repo PR template and existing human edits on updates).
+Load [description.md](references/description.md) and draft the PR body from the verified diff, issue, and actual checks.
 
 - Reference every covered implementation issue (use `Closes #N` for fully resolved issues targeting the default branch; non-closing refs for partial work, non-default bases, or when asked to keep open).
 - Keep the issue open until the PR actually merges.
