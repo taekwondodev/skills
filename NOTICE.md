@@ -51,7 +51,8 @@ License: MIT, Copyright (c) 2026 HumanLayer
 (`https://github.com/humanlayer/skills/blob/ca7c8088db69e315a8b2deea43820270457f8f3c/LICENSE`)
 
 The `pr` skill and its description guidance adapt visual-pr's concise rationale,
-reviewer notes, and structural-outline conventions.
+reviewer notes, and structural-outline conventions, and include show-me's
+visual reference in `skills/pr/references/show-me.md`.
 
 ## openclaw (OpenClaw Foundation)
 

@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Create, update, or land pull requests with minimal, human-focused descriptions.
+description: Create, update, or land pull requests with visual, minimal descriptions.
 disable-model-invocation: true
 ---
 
