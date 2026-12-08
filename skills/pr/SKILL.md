@@ -6,15 +6,14 @@ disable-model-invocation: true
 
 # Pull Request
 
-Create, update, or land a GitHub PR when requested. Load `github-cli` for GitHub commands and fallback rules. Use plain English without em-dashes in PR titles and bodies.
+Create, update, or land a GitHub PR when requested. Load `github-cli` for GitHub commands, readback, and fallback rules. Use plain English without em-dashes in PR titles and bodies.
 
 ## 1. Resolve branch, scope, and PR state
 
-Load [delivery.md](../dev-cycle/references/delivery.md) if route, branch, or issue mapping is unresolved. Inspect `git status --short`, `git log <base>..HEAD`, and `git diff <base>...HEAD` to account for every commit and file entering the PR. Stop on unrelated commits or an empty diff.
+Load [delivery.md](../dev-cycle/references/delivery.md) if route, branch, or issue mapping is unresolved. Confirm every commit and file entering the PR belongs to this task; stop on unrelated commits or an empty diff.
 
-- Check whether an open PR already exists for the head/base pair (reusing it on updates). Ask if multiple PRs match or if the prior PR was closed/merged.
-- For description-only updates, inspect the existing PR's base/head without committing or pushing.
-- For squash or history-cleanup questions, load [history.md](references/history.md).
+- Reuse an existing open PR for the head/base pair on updates; ask if multiple PRs match or the prior PR was closed or merged.
+- For description-only updates, inspect the existing PR's base and head without committing or pushing.
 
 ## 2. Verify readiness
 
@@ -27,12 +26,13 @@ Load [description.md](references/description.md) and draft the PR body from the 
 ## 4. Publish or update
 
 1. Push the verified head to the source remote without force.
-2. Create or update the PR via `github-cli` using explicit `--repo`, `--head`, `--base`, `--title`, and `--body-file` (use `--draft` only when requested or when review/checks are incomplete).
-3. Verify the PR URL, head SHA, and state from the response (issue a single view call only if creation/edit output omitted required fields).
+2. Create or update the PR via `github-cli` with explicit target repo, head, base, and `--body-file` (use `--draft` only when requested or when review/checks are incomplete).
+3. Confirm the PR URL, head SHA, and state.
 
 ## 5. Return or land
 
-- If the user asked to **open or update** the PR, stop and reply with only the PR URL (plus any blocker if publish was incomplete). Do not repeat the PR body or summarize the work, and do not prompt to land unless asked.
-- If the user asked to **land** the PR, load [landing.md](references/landing.md).
+- **Open or update (human reply):** stop and reply with only the PR URL (plus any blocker if publish was incomplete). Do not repeat the PR body or summarize the work, and do not prompt to land unless asked.
+- **Agent-facing return:** use the `Delivery` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#delivery).
+- **Land:** load [landing.md](references/landing.md).
 
-Completion: PR is published or updated (URL, head SHA, and state verified) with only the PR URL and any blockers returned, or landed via [landing.md](references/landing.md).
+Completion: PR is published or updated (URL, head SHA, and state confirmed) with only the PR URL and any blockers returned (or `Delivery` block to an agent caller), or landed via [landing.md](references/landing.md).

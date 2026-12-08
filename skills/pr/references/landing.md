@@ -4,17 +4,17 @@ Load only when the user explicitly requests landing/merging a published PR. Land
 
 ## 1. Verify PR state
 
-Read the PR state (`state`, `isDraft`, `mergeable`, `baseRefName`, `headRefOid`, `mergeCommit`, `title`, `statusCheckRollup`) via `github-cli`.
+Read the PR's state, draft/mergeability status, head SHA, base branch, and check rollup via `github-cli`.
 
-- Already merged (`MERGED`): record `mergeCommit.oid` and skip to step 3 for remaining local cleanup.
-- Open, not draft, `MERGEABLE`, `headRefOid` matches the locally reviewed and verified revision, and required checks pass (or none configured): continue to step 2.
+- Already merged (`MERGED`): record the merge commit SHA and skip to step 3 for remaining local cleanup.
+- Open, not draft, mergeable, head SHA matches the locally reviewed and verified revision, and required checks pass (or none configured): continue to step 2.
 - Any other state (failing/pending checks, unreviewed head SHA, conflicts, draft): report the exact blocker and stop without merging. Do not block synchronously waiting on long remote CI runs unless the user explicitly asked to wait.
 
 ## 2. Merge
 
-Merge through the GitHub API with the verified `headRefOid` pinned (`sha` field), using the merge method allowed by repository policy and [history.md](history.md) (defaulting to squash when repo policy prefers squash, preserving a clean summary and issue references in the commit title/message).
+Merge through the GitHub API with the verified head SHA pinned (`sha` field), using the repository's allowed merge method (defaulting to squash when repo policy prefers squash, preserving a clean summary and issue references in the commit title/message).
 
-Verify from the merge response (or one readback if ambiguous) that `state` is `MERGED` and record `mergeCommit.oid`.
+Confirm `MERGED` state and record the merge commit SHA.
 
 ## 3. Update local base checkout
 
