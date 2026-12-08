@@ -12,8 +12,6 @@ Write for a human reviewing and merging the PR, not as a resume of the work. Sho
 
 For every change beyond a trivial 1-3 line edit, load [show-me.md](show-me.md) for visual formats, diff shapes, and restraint rules.
 
-PR-specific delta: render GitHub-native Markdown only. Skip the local HTML option in [show-me.md](show-me.md) and use screenshots with alt text for visual UI changes.
-
 ## Choose the shape
 
 ### After a spec or ticket
