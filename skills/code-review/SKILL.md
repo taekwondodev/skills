@@ -16,10 +16,10 @@ Tools supply mechanical evidence; reviewers evaluate what tools cannot prove. Re
 
 ## Scope and fast path
 
-Always run `python3 scripts/review_gate.py pin` (relative to this skill directory) first. It pins the scope, runs cached Layer 0 checks, and evaluates mechanical risk triggers without gating by diff size alone.
+Always run `python3 <skill-dir>/scripts/review_gate.py pin` from the target repo root (or pass `--repo <path>`) first. It pins the scope, runs cached Layer 0 checks, and evaluates mechanical risk triggers without gating by diff size alone.
 
 - **Small fast path (per `dev-cycle`):** review inline without loading [result-contract.md](references/result-contract.md) only when `pin` reports `mechanical_triggers_clear: true`, all Small fast-path criteria hold (zero persisted-format, security/trust, external-contract, or concurrency boundaries), and no agent caller requires structured output. Otherwise exit the fast path.
-- **Medium, Large, or any mechanical trigger / high-risk boundary:** load [result-contract.md](references/result-contract.md) and run an independent semantic reviewer after Layer 0 checks pass.
+- **Medium, Large, or any mechanical trigger / high-risk boundary:** run an independent semantic reviewer after Layer 0 checks pass, passing [result-contract.md](references/result-contract.md) and assigned axis references by path instead of preloading them into coordinator context (load [result-contract.md](references/result-contract.md) inline only when delegation is unavailable or an agent caller requires structured output).
   - Default: assign the semantic reviewer `standards`, `spec`, `testing` (when `changed_test_files` is non-empty), and [risk-gate.md](references/risk-gate.md).
   - Parallel high-risk path: when mechanical risk triggers fired or the change touches a high-risk boundary and current check evidence does not already cover that risk path, dispatch [adversarial.md](references/adversarial.md) in parallel (owning [risk-gate.md](references/risk-gate.md#decide) and investigation) and assign the semantic reviewer `standards`, `spec`, and `testing` (when `changed_test_files` is non-empty).
 - **Direct adversarial request:** load [adversarial.md](references/adversarial.md) directly.
@@ -27,7 +27,7 @@ Always run `python3 scripts/review_gate.py pin` (relative to this skill director
 
 ## 1. Pin the inputs
 
-Run `python3 scripts/review_gate.py pin` to produce `/tmp/code-review/<repo-id>/manifest.json` and a reviewed snapshot:
+Run `python3 <skill-dir>/scripts/review_gate.py pin` to produce `/tmp/code-review/<repo-id>/manifest.json` and a reviewed snapshot:
 
 - **Diff review:** `pin --base <ref>` (plus `--check "<cmd>"` or optional per-repo `docs/agents/review-rules.json` for Layer 0 checks and custom trigger overrides). Stops non-zero on an invalid base, empty diff, or failing Layer 0 checks (exit 2). For inline reviews, read `git diff <base_sha>` directly; when delegating, rely on the manifest (`diff_stat`, `changed_files`, `changed_test_files`, `changed_doc_files`, `untracked_files`, `triggered_rules`) instead of pulling the full diff into coordinator context.
 - **Design or doc review:** `pin --mode design --target <path>` pins target files and content hash without git diff commands.
@@ -36,7 +36,7 @@ Locate the approved contract (spec, ticket, expected line, or issue). If none ex
 
 ## 2. Review axes
 
-Give delegated reviewers the manifest fields (`base_sha`, `diff_command` or a diff snapshot if the reviewer lacks shell access, `changed_test_files`, `changed_doc_files`, `untracked_files`, `triggered_rules`), assigned axes, contract, Layer 0 check evidence, and [result-contract.md](references/result-contract.md). Reviewers read sources directly. Doc and test audits below run in both inline and delegated reviews without forcing small edits out of the fast path.
+Give delegated reviewers the manifest fields (`base_sha`, `diff_command` or a diff snapshot if the reviewer lacks shell access, `changed_test_files`, `changed_doc_files`, `untracked_files`, `triggered_rules`), assigned axes, contract, Layer 0 check evidence, and paths to [result-contract.md](references/result-contract.md) and any assigned axis references. Reviewers read sources directly. Doc and test audits below run in both inline and delegated reviews without forcing small edits out of the fast path.
 
 - **Standards:** check project conventions and approved design. When the diff adds or modifies Markdown files (`changed_doc_files` non-empty), apply [audit.md](../writing-for-agents/references/audit.md). For concrete design concerns, load only the relevant file from [principles](../principles/SKILL.md). A `hard` violation cites a binding project convention, contract, or safety rule violated on a concrete hunk; report other design issues as `smell` (load [Style Serves Outcomes](../principles/references/scope-and-readability.md#style-serves-outcomes) only on contested style-vs-runtime tradeoffs). When a mechanical check (linter config, custom policy/AST rule, doc-integrity test, or `docs/agents/review-rules.json` trigger) could prevent recurrence, record it under `### rule-proposals` per [result-contract.md](references/result-contract.md#format).
 - **Spec:** compare behavior against the approved contract. A blocking finding cites a written requirement or scope limit and shows how normal use violates it. When the contract lists numbered acceptance criteria (`AC-1`, `AC-2`, ...), include the traceability table defined in [result-contract.md](references/result-contract.md#format).
@@ -45,7 +45,7 @@ Give delegated reviewers the manifest fields (`base_sha`, `diff_command` or a di
 
 ## 3. Resolve, verify gate, and close
 
-For delegated or mechanically triggered reviews, validate the merged review markdown with `python3 scripts/review_gate.py verify --input <file-or-stdin>` (adding `--spec <path>` or `--ac AC-N` when numbered acceptance criteria exist, and `--waiver <axis>:<reason>` only after explicit user approval). This checks `tree_hash` freshness, required axes, coverage gates, zero open blockers, anchor existence, and AC coverage, writing `/tmp/code-review/<repo-id>/receipt.json`.
+For delegated or mechanically triggered reviews, validate the merged review markdown with `python3 <skill-dir>/scripts/review_gate.py verify --input <file-or-stdin>` (adding `--spec <path>` or `--ac AC-N` when numbered acceptance criteria exist, and `--waiver <axis>:<reason>` only after explicit user approval). This checks `tree_hash` freshness, required axes, coverage gates, zero open blockers, anchor existence, and AC coverage, writing `/tmp/code-review/<repo-id>/receipt.json`.
 
 For standalone review requests, return the findings and stop without editing code. Inside an implementation loop or when fixes are requested, route findings as follows:
 
@@ -55,6 +55,6 @@ For standalone review requests, return the findings and stop without editing cod
 - **Judgment calls (`consider`):** escalate to the user; never auto-expand scope.
 - **Coverage gates:** `partial` or `unavailable` requires resolution or explicit user acceptance before delivery. `skipped` is valid only for a missing Spec contract or a justified [risk-gate.md](references/risk-gate.md) skip.
 
-Before applying fixes for blockers or verifying fixes, load [closing-pass.md](references/closing-pass.md). Repositories or harnesses wanting hard pre-commit/pre-push enforcement can run `python3 scripts/review_gate.py check-receipt` as a hook to verify a passing receipt matches the current `tree_hash`.
+Before applying fixes for blockers or verifying fixes, load [closing-pass.md](references/closing-pass.md). Repositories or harnesses wanting hard pre-commit/pre-push enforcement can run `python3 <skill-dir>/scripts/review_gate.py check-receipt` as a hook to verify a passing receipt matches the current `tree_hash`.
 
 Completion: `pin` ran on the reviewed revision, every required axis is accounted for, delegated/triggered reviews passed `verify` (or blockers are reported/escalated), and remaining limits are explicit.
