@@ -413,7 +413,6 @@ def cmd_pin(args: argparse.Namespace) -> int:
             "triggered_rules": [],
             "required_axes": ["standards", "spec"],
             "mechanical_triggers_clear": True,
-            "inline_review_gate": "Design review: run independent review for Medium, Large, or high-risk changes.",
             "layer0_status": "none_configured",
             "layer0_checks": [],
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -477,11 +476,6 @@ def cmd_pin(args: argparse.Namespace) -> int:
         "triggered_rules": triggered,
         "required_axes": required_axes,
         "mechanical_triggers_clear": not risk_triggered,
-        "inline_review_gate": (
-            "Inline allowed only on Small low-risk fast path (no persisted format, security/trust boundary, external contract, or concurrency)."
-            if not risk_triggered
-            else "Inline forbidden: mechanical risk triggers fired; run independent review with adversarial axis."
-        ),
         "snapshot_saved": snapshot_saved,
         "layer0_status": layer0_status,
         "layer0_checks": layer0_checks,

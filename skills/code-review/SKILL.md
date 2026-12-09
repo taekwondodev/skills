@@ -18,7 +18,7 @@ Tools supply mechanical evidence; reviewers evaluate what tools cannot prove. Re
 
 Always run `python3 <skill-dir>/scripts/review_gate.py pin` from the target repo root (or pass `--repo <path>`) first. It pins the scope, runs cached Layer 0 checks, and evaluates mechanical risk triggers without gating by diff size alone.
 
-- **Small fast path (per `dev-cycle`):** review inline without loading [result-contract.md](references/result-contract.md) only when `pin` reports `mechanical_triggers_clear: true`, all Small fast-path criteria hold (zero persisted-format, security/trust, external-contract, or concurrency boundaries), and no agent caller requires structured output. Otherwise exit the fast path.
+- **Small fast path:** review inline without loading [result-contract.md](references/result-contract.md) only when `pin` reports `mechanical_triggers_clear: true`, all [Small fast-path criteria](../dev-cycle/SKILL.md#ground-size-and-check-clarity) hold (no high-risk boundaries), and no agent caller requires structured output. Otherwise exit the fast path.
 - **Medium, Large, or any mechanical trigger / high-risk boundary:** run an independent semantic reviewer after Layer 0 checks pass, passing [result-contract.md](references/result-contract.md) and assigned axis references by path instead of preloading them into coordinator context (load [result-contract.md](references/result-contract.md) inline only when delegation is unavailable or an agent caller requires structured output).
   - Default: assign the semantic reviewer `standards`, `spec`, `testing` (when `changed_test_files` is non-empty), and [risk-gate.md](references/risk-gate.md).
   - Parallel high-risk path: when mechanical risk triggers fired or the change touches a high-risk boundary and current check evidence does not already cover that risk path, dispatch [adversarial.md](references/adversarial.md) in parallel (owning [risk-gate.md](references/risk-gate.md#decide) and investigation) and assign the semantic reviewer `standards`, `spec`, and `testing` (when `changed_test_files` is non-empty).
@@ -49,12 +49,10 @@ For delegated or mechanically triggered reviews, validate the merged review mark
 
 For standalone review requests, return the findings and stop without editing code. Inside an implementation loop or when fixes are requested, route findings as follows:
 
-- **Blocking findings (`hard`, all `spec`, `act_on`):** block delivery until resolved via [closing-pass.md](references/closing-pass.md) or explicitly waived by the user.
+- **Blocking findings (`hard`, all `spec`, `act_on`):** block delivery until resolved or explicitly waived by the user. Before applying fixes for blockers or verifying fixes, load [closing-pass.md](references/closing-pass.md).
 - **Smells (`smell`):** apply fixes strictly within the reviewed diff, or dismiss with a short reason when the change hurts runtime cost or clarity without real benefit.
 - **Linter/tool encoding and out-of-scope edits:** changing project linter configuration, adding custom policy/AST rules or doc-integrity checks, editing `docs/agents/review-rules.json`, adding tools/dependencies, or autofixing files outside the reviewed diff always requires user approval before editing. Surface `### rule-proposals` after the unit closes as optional follow-ups.
 - **Judgment calls (`consider`):** escalate to the user; never auto-expand scope.
 - **Coverage gates:** `partial` or `unavailable` requires resolution or explicit user acceptance before delivery. `skipped` is valid only for a missing Spec contract or a justified [risk-gate.md](references/risk-gate.md) skip.
-
-Before applying fixes for blockers or verifying fixes, load [closing-pass.md](references/closing-pass.md).
 
 Completion: `pin` ran on the reviewed revision, every required axis is accounted for, delegated/triggered reviews passed `verify` (or blockers are reported/escalated), and remaining limits are explicit.

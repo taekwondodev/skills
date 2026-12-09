@@ -61,7 +61,7 @@ class ReviewGateTests(unittest.TestCase):
         manifest = json.loads(pinned.stdout)
         self.assertTrue(manifest["mechanical_triggers_clear"])
         self.assertNotIn("fast_path_eligible", manifest)
-        self.assertIn("no persisted format", manifest["inline_review_gate"])
+        self.assertNotIn("inline_review_gate", manifest)
         self.assertEqual(manifest["required_axes"], ["standards", "spec"])
 
         review_md = (
@@ -103,7 +103,6 @@ class ReviewGateTests(unittest.TestCase):
         self.assertIn("concurrency_pattern", rules)
         self.assertNotIn("dangerous_exec_pattern", rules)  # doc-only .md must not trigger diff pattern
         self.assertFalse(manifest["mechanical_triggers_clear"])
-        self.assertIn("Inline forbidden", manifest["inline_review_gate"])
         self.assertEqual(manifest["required_axes"], ["standards", "spec", "adversarial"])
 
         # Repo override ignores security_path and concurrency_pattern, adds custom billing rule
@@ -139,7 +138,6 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(pinned.returncode, 0, pinned.stderr)
         manifest = json.loads(pinned.stdout)
         self.assertFalse(manifest["mechanical_triggers_clear"])
-        self.assertIn("Inline forbidden", manifest["inline_review_gate"])
         self.assertIn("adversarial", manifest["required_axes"])
         self.assertEqual(
             manifest["triggered_rules"],
@@ -248,7 +246,7 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(p_design.returncode, 0, p_design.stderr)
         design_manifest = json.loads(p_design.stdout)
         self.assertEqual(design_manifest["mode"], "design")
-        self.assertIn("Design review", design_manifest["inline_review_gate"])
+        self.assertNotIn("inline_review_gate", design_manifest)
 
         # Test fix-diff on uncommitted edits (both previously changed and newly touched file)
         (self.repo / "src" / "app.py").write_text("def greet():\n    return 'v1'\n", encoding="utf-8")
