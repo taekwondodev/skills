@@ -6,7 +6,11 @@ disable-model-invocation: true
 
 # Grilling
 
-Resolve open user-owned decisions before writing a spec or code. Classify every apparent question per [Never Block on the Human](../dev-cycle/SKILL.md#never-block-on-the-human): investigate observable facts, test hypotheses with a small probe, prototype, or benchmark when cheaper than asking, record dominant technical choices for the recap, and ask the user only for genuine user-owned decisions.
+Resolve open user-owned decisions before writing a spec or code. For every apparent question, classify it first per [Never Block on the Human](../dev-cycle/SKILL.md#never-block-on-the-human):
+- **Fact:** observable from code, docs, tracker, or runtime -> investigate instead of asking.
+- **Hypothesis:** testable with a small probe, prototype, or benchmark -> test when cheaper than asking.
+- **Dominant technical choice:** architecture, ownership, or internal-contract choice with one clearly superior option -> decide and disclose in the recap instead of asking or inventing strawman alternatives.
+- **User-owned decision:** genuine product, UX, or scope tradeoff without a dominant winner, or an unsettled high-cost/irreversible boundary -> ask the user.
 
 Start from evidence and user decisions already established in the conversation; inspect only missing ADRs, `GLOSSARY.md`, issues, or code needed for unresolved branches. Treat explicit existing decisions as settled unless sources conflict. If no user-owned decisions remain open, skip interviewing and go straight to the recap and confirmation.
 
