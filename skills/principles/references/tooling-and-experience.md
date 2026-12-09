@@ -1,4 +1,4 @@
-# Automation, Structure, and Autonomy
+# Tooling, Structure, and Experience
 
 ## Build the Lever
 
@@ -19,14 +19,6 @@ When the same correction recurs, encode it in a mechanism instead of repeating p
 2. Prefer the strongest feasible mechanism: unrepresentable type -> compile/lint/doc-integrity/CI check -> canonical helper -> runtime check. Make lint and policy diagnostics self-teaching (name the violated rule, preferred replacement, and ADR when applicable) so zero-context agents learn at edit time, and delete superseded prose once mechanically enforced.
 3. When encoding a rule changes project tooling configuration or affects code outside the active diff, get user approval first.
 4. If the lesson requires judgment, keep the prose short and add one concrete failure example.
-
-## Never Block on the Human
-
-Classify every apparent choice by dominance and reversibility rather than by topic label alone.
-
-- **Act autonomously:** Observable facts (inspect code, docs, tracker, or runtime), reversible local preparation, and obvious local implementation details.
-- **Decide and disclose:** Technical, architectural, or internal-contract choices where one option clearly dominates for simplicity, codebase fit, or performance. Pick the dominant option and state what you chose and why at the next checkpoint instead of inventing strawman alternatives.
-- **Ask the user:** Genuine product, UX, or scope tradeoffs without a dominant winner, and high-cost or hard-to-reverse boundaries (persisted formats, public contracts, security policy, irreversible external actions) that are not already settled. Reversibility is not authorization to decide a genuine user-owned tradeoff.
 
 ## Experience First
 

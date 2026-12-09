@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Grilling
 
-Resolve open user-owned decisions before writing a spec or code. Classify every apparent question per [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human): investigate observable facts, test hypotheses with a small probe, prototype, or benchmark when cheaper than asking, record dominant technical choices for the recap, and ask the user only for genuine user-owned decisions.
+Resolve open user-owned decisions before writing a spec or code. Classify every apparent question per [Never Block on the Human](../dev-cycle/SKILL.md#never-block-on-the-human): investigate observable facts, test hypotheses with a small probe, prototype, or benchmark when cheaper than asking, record dominant technical choices for the recap, and ask the user only for genuine user-owned decisions.
 
 Start from evidence and user decisions already established in the conversation; inspect only missing ADRs, `GLOSSARY.md`, issues, or code needed for unresolved branches. Treat explicit existing decisions as settled unless sources conflict. If no user-owned decisions remain open, skip interviewing and go straight to the recap and confirmation.
 

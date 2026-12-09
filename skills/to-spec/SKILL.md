@@ -14,7 +14,7 @@ Start only when the user requests a spec, approves a `to-spec` transition from `
 
 - **Existing issue:** fetch its full body, comments, and labels; update it in place instead of creating a duplicate.
 - **Completed `wayfinder` map:** read `Decisions so far` plus the body and resolution comment of each closed child ticket.
-- Carry forward settled `architect` sketches, `investigation`/`prototype`/`blast-radius` evidence, and principles that changed actual decisions (such as [Experience First](../principles/references/automation-and-autonomy.md#experience-first) or [Migrate Callers and Converge](../principles/references/migrations-and-concurrency.md#migrate-callers-and-converge)).
+- Carry forward settled `architect` sketches, `investigation`/`prototype`/`blast-radius` evidence, and principles that changed actual decisions (such as [Experience First](../principles/references/tooling-and-experience.md#experience-first) or [Migrate Callers and Converge](../principles/references/migrations-and-concurrency.md#migrate-callers-and-converge)).
 
 ## Content rules
 

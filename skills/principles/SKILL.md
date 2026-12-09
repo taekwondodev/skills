@@ -14,6 +14,6 @@ Load only the thematic reference that governs the current decision. Record the c
 | Diff size, refactoring, readability, comments, style vs runtime cost | [scope-and-readability.md](references/scope-and-readability.md) | Laziness Protocol, Subtract Before You Add, Minimize Reader Load, Style Serves Outcomes |
 | Migrations, legacy API removal, sweeps, retries, shared mutable state | [migrations-and-concurrency.md](references/migrations-and-concurrency.md) | Migrate Callers and Converge, Sequence Verifiable Units, Make Operations Idempotent, Separate Before Serializing Shared State |
 | Verification proportionality, debugging, root causes, repeated failures | [verification-and-debugging.md](references/verification-and-debugging.md) | Prove It Works, Fix Root Causes |
-| Tooling/codemods, recurring fixes, human checkpoints, UX tradeoffs | [automation-and-autonomy.md](references/automation-and-autonomy.md) | Build the Lever, Encode Lessons in Structure, Never Block on the Human, Experience First |
+| Tooling/codemods, recurring fixes, UX tradeoffs | [tooling-and-experience.md](references/tooling-and-experience.md) | Build the Lever, Encode Lessons in Structure, Experience First |
 
 For measurement validity and benchmark claims, read [benchmark-checklist.md](../perf/references/benchmark-checklist.md).

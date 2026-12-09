@@ -23,7 +23,7 @@ Wayfinder is planning by default (the only action-oriented exception is `Prerequ
 ## Ticket types
 
 - **Research (`wayfinder:research`, AFK):** Factual investigation answered by a subagent running [investigation](../investigation/SKILL.md) (read-only; post findings in the ticket comment or linked artifact without creating throwaway git branches).
-- **Decision (`wayfinder:decision`, HITL):** Unsettled user-owned choice per [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human) (never for already-settled choices or dominant technical options). Settle with a concise proposal or direct question when 1-2 forks remain; load [grilling](../grilling/SKILL.md) only for multi-branch fog, plus [domain-modeling](../domain-modeling/SKILL.md), [architect](../architect/SKILL.md), or [coding-standards](../coding-standards/SKILL.md) when needed.
+- **Decision (`wayfinder:decision`, HITL):** Unsettled user-owned choice per [Never Block on the Human](../dev-cycle/SKILL.md#never-block-on-the-human) (never for already-settled choices or dominant technical options). Settle with a concise proposal or direct question when 1-2 forks remain; load [grilling](../grilling/SKILL.md) only for multi-branch fog, plus [domain-modeling](../domain-modeling/SKILL.md), [architect](../architect/SKILL.md), or [coding-standards](../coding-standards/SKILL.md) when needed.
 - **Prerequisite (`wayfinder:prerequisite`, HITL or AFK):** Concrete unblocking action required before a decision can be made (AFK restricted to non-code chores; any code change is HITL).
 
 ## Continuity and context hygiene

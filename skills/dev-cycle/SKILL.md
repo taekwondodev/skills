@@ -31,7 +31,7 @@ High-risk boundaries are **persisted formats, security/trust boundaries, externa
 
 Same-session Medium and Large + Clear runs execute from the approved Alignment Brief without a tracker spec. Load [to-spec](../to-spec/SKILL.md) only when pausing before implementation, handing off across sessions, graduating [wayfinder](../wayfinder/SKILL.md), splitting into separate tickets/PRs via [to-tickets](../to-tickets/SKILL.md), or requested.
 
-Separate clarity from span using [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human):
+Separate clarity from span using [Never Block on the Human](#never-block-on-the-human):
 
 - **Clear or 1-2 open forks (Medium and Large + Clear):** Do not load `grilling`. Present a concise **Alignment Brief** before publishing specs or writing code:
   - **Size and scope:** route (`Medium` or `Large`) and affected area
@@ -59,9 +59,17 @@ Bound verification effort to failure cost per [Proportional proof](../principles
 
 Load `github-cli` before GitHub operations.
 
-## Decisions, delegation, and delivery
+## Never Block on the Human
 
-- Classify choices per [Never Block on the Human](../principles/references/automation-and-autonomy.md#never-block-on-the-human). Outside the Small fast path, pause at the Alignment Brief (or at the `grilling` confirmation when escalated) before publishing specs or writing code unless the user already approved an Alignment Brief, spec, or ticket for this exact scope; existing repo docs and urgency phrases (such as "fix it now" or "take it from here") do not waive this pause. Once the user approves the proposed transition, proceed through the approved steps (`implement`, or `to-spec` and `implement` when a spec was requested) without adding an extra checkpoint between them. `architect` proceeds without an automatic checkpoint unless requested (still bounded by approved scope/contracts).
+Classify every apparent choice by dominance and reversibility rather than by topic label alone:
+
+- **Act autonomously:** Observable facts (inspect code, docs, tracker, or runtime), reversible local preparation, and obvious local implementation details.
+- **Decide and disclose:** Technical, architectural, or internal-contract choices where one option clearly dominates for simplicity, codebase fit, or performance. Pick the dominant option and state what you chose and why at the next checkpoint instead of inventing strawman alternatives.
+- **Ask the user:** Genuine product, UX, or scope tradeoffs without a dominant winner, and high-cost or hard-to-reverse boundaries (persisted formats, public contracts, security policy, irreversible external actions) that are not already settled. Reversibility is not authorization to decide a genuine user-owned tradeoff.
+
+## Checkpoints, delegation, and delivery
+
+- Outside the Small fast path, pause at the Alignment Brief (or at the `grilling` confirmation when escalated) before publishing specs or writing code unless the user already approved an Alignment Brief, spec, or ticket for this exact scope; existing repo docs and urgency phrases (such as "fix it now" or "take it from here") do not waive this pause. Once the user approves the proposed transition, proceed through the approved steps (`implement`, or `to-spec` and `implement` when a spec was requested) without adding an extra checkpoint between them. `architect` proceeds without an automatic checkpoint unless requested (still bounded by approved scope/contracts).
 - Keep one coordinator responsible for synthesis, external writes, and final verification. Delegate independent research or reviews with explicit scope, accessible paths, write boundaries, and completion criteria. Use isolated worktrees for concurrent writers.
 - Before implementation or delivery, resolve route and branch state via [delivery.md](references/delivery.md) (skip for trivial local-only edits when branch/route is already clear). [commit](../commit/SKILL.md) owns commits and direct delivery; load [pr](../pr/SKILL.md) for every PR creation, update, or landing.
 - For agent-facing returns, follow [agent-results.md](../writing-for-agents/references/agent-results.md) without wrapping in duplicate prose.

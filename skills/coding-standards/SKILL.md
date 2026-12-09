@@ -14,7 +14,7 @@ Identify the concrete problem a rule solves and distinguish binding project requ
 - Types, boundaries, and security defaults: [types-and-boundaries.md](../principles/references/types-and-boundaries.md)
 - Readability, subtraction, and style vs runtime cost: [scope-and-readability.md](../principles/references/scope-and-readability.md)
 - Internal API replacement and migrations: [migrations-and-concurrency.md](../principles/references/migrations-and-concurrency.md)
-- Mechanical enforcement and tooling: [automation-and-autonomy.md](../principles/references/automation-and-autonomy.md)
+- Mechanical enforcement and tooling: [tooling-and-experience.md](../principles/references/tooling-and-experience.md)
 
 Encode approved checkable rules in executable types, lint/policy rules, or tests and delete superseded prose checklists; keep a single prose owner only for rules that require judgment.
 
