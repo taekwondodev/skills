@@ -76,18 +76,18 @@ class ReviewGateTests(unittest.TestCase):
         )
         verified = self._run("verify", "--input", "-", stdin_text=review_md)
         self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
-        self.assertEqual(self._run("check-receipt").returncode, 0)
 
-        # Committing the exact reviewed tree (including previously untracked file) keeps receipt valid
+        # Committing the exact reviewed tree (including previously untracked file) keeps tree_hash valid
         self._git("add", ".")
         self._git("commit", "-m", "reviewed change")
-        self.assertEqual(self._run("check-receipt").returncode, 0)
+        verified_after_commit = self._run("verify", "--input", "-", stdin_text=review_md)
+        self.assertEqual(verified_after_commit.returncode, 0, verified_after_commit.stdout + verified_after_commit.stderr)
 
-        # Editing 1 byte after review invalidates the receipt
+        # Editing 1 byte after review invalidates tree_hash
         (self.repo / "src" / "extra.py").write_text("VALUE = 2\n", encoding="utf-8")
-        check = self._run("check-receipt")
-        self.assertEqual(check.returncode, 1)
-        self.assertIn("changed after review", check.stderr)
+        stale = self._run("verify", "--input", "-", stdin_text=review_md)
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn("Tree changed since pin", "\n".join(json.loads(stale.stdout)["errors"]))
 
     def test_risk_triggers_and_repo_overrides(self) -> None:
         (self.repo / "src" / "auth").mkdir()
@@ -262,7 +262,7 @@ class ReviewGateTests(unittest.TestCase):
         self.assertIn("+    return 'v1-fixed'", fdiff.stdout)
         self.assertIn("+FIXED = True", fdiff.stdout)
 
-    def test_waiver_and_closing_pass_refresh_receipt(self) -> None:
+    def test_waiver_and_closing_pass(self) -> None:
         (self.repo / "src" / "auth").mkdir()
         (self.repo / "src" / "auth" / "guard.py").write_text("ALLOW = True\n", encoding="utf-8")
         self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
@@ -275,21 +275,21 @@ class ReviewGateTests(unittest.TestCase):
         )
         res = self._run("verify", "--input", "-", "--waiver", "adversarial:user approved prototype", stdin_text=waived_review)
         self.assertEqual(res.returncode, 0, res.stdout)
-        self.assertEqual(self._run("check-receipt").returncode, 0)
 
-        # Fix edit invalidates old receipt; re-pin + verify --closing-pass restores passing receipt
+        # Fix edit invalidates pinned tree_hash until re-pinned for closing pass
         (self.repo / "src" / "auth" / "guard.py").write_text("ALLOW = False\n", encoding="utf-8")
-        self.assertEqual(self._run("check-receipt").returncode, 1)
-        self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
-
         closing_md = (
             "### standards\n- **Coverage:** complete\n- **Limits:** none\n- **Findings:** none\n\n"
             "### rule-proposals\n"
             "- `ruff` (`S603`) in `pyproject.toml` -> flag untrusted subprocess shell execution\n"
         )
+        stale_close = self._run("verify", "--input", "-", "--closing-pass", stdin_text=closing_md)
+        self.assertEqual(stale_close.returncode, 1)
+        self.assertIn("Tree changed since pin", "\n".join(json.loads(stale_close.stdout)["errors"]))
+
+        self.assertEqual(self._run("pin", "--base", "main").returncode, 0)
         res_close = self._run("verify", "--input", "-", "--closing-pass", stdin_text=closing_md)
         self.assertEqual(res_close.returncode, 0, res_close.stdout)
-        self.assertEqual(self._run("check-receipt").returncode, 0)
 
     def test_testing_axis_required_only_when_test_files_change(self) -> None:
         # Doc file inside tests/ does not trigger testing axis
@@ -342,7 +342,7 @@ class ReviewGateTests(unittest.TestCase):
         res_smell = self._run("verify", "--input", "-", stdin_text=smell_md)
         self.assertEqual(res_smell.returncode, 0, res_smell.stdout)
 
-    def test_changed_doc_files_and_optional_delivery_verification(self) -> None:
+    def test_changed_doc_files_and_layer0_checks(self) -> None:
         (self.repo / "docs" / "agents").mkdir(parents=True)
         (self.repo / "docs" / "agents" / "delivery.md").write_text(
             "# Delivery policy\n\n- Default mode: direct.\n- Remote CI: none.\n",
@@ -366,8 +366,88 @@ class ReviewGateTests(unittest.TestCase):
         )
         self.assertTrue(manifest["mechanical_triggers_clear"])
         self.assertEqual(manifest["required_axes"], ["standards", "spec"])
-        self.assertIsNone(manifest["delivery_note"])
         self.assertEqual(manifest["layer0_status"], "pass")
+
+    def test_refined_triggers_and_test_file_exclusion(self) -> None:
+        # Commit an initial test file so tracked diff edits to test files are exercised too
+        (self.repo / "tests" / "auth").mkdir(parents=True)
+        (self.repo / "tests" / "auth" / "tracked-check.ts").write_text("export const ok = true\n", encoding="utf-8")
+        self._git("add", "tests/auth/tracked-check.ts")
+        self._git("commit", "-m", "add tracked test")
+
+        # Tracked + untracked test files, lockfiles, and method .exec()/.eval() calls must not fire risk triggers
+        (self.repo / "tests" / "auth" / "tracked-check.ts").write_text(
+            "import { DatabaseSync } from 'node:sqlite'\n"
+            "export const db = new DatabaseSync('tracked.sqlite')\n",
+            encoding="utf-8",
+        )
+        (self.repo / "tests" / "auth" / "recovery-check.ts").write_text(
+            "import { DatabaseSync } from 'node:sqlite'\n"
+            "const db = new DatabaseSync('state.sqlite')\n"
+            "const lock = new SharedArrayBuffer(4)\n"
+            "eval('1')\n",
+            encoding="utf-8",
+        )
+        (self.repo / "package-lock.json").write_text('{"lockfileVersion": 3}\n', encoding="utf-8")
+        (self.repo / "src" / "regex.ts").write_text(
+            "export const cut = (text: string) => /foo/.exec(text)\n"
+            "export const other = (obj: { eval: (s: string) => unknown }) => obj.eval('x')\n",
+            encoding="utf-8",
+        )
+
+        pinned = self._run("pin", "--base", "main")
+        self.assertEqual(pinned.returncode, 0, pinned.stderr)
+        manifest = json.loads(pinned.stdout)
+        self.assertEqual(manifest["triggered_rules"], [])
+        self.assertTrue(manifest["mechanical_triggers_clear"])
+        self.assertEqual(
+            manifest["changed_test_files"],
+            ["tests/auth/recovery-check.ts", "tests/auth/tracked-check.ts"],
+        )
+        self.assertEqual(manifest["required_axes"], ["standards", "spec", "testing"])
+
+        # Production code using node:sqlite/DatabaseSync, better-sqlite3, worker_threads/SharedArrayBuffer, or exec/eval triggers
+        (self.repo / "src" / "store.ts").write_text(
+            "import { DatabaseSync } from 'node:sqlite'\n"
+            "export const open = (p: string) => new DatabaseSync(p)\n",
+            encoding="utf-8",
+        )
+        (self.repo / "src" / "legacy-db.ts").write_text(
+            "import Database from 'better-sqlite3'\nexport const d = Database\n",
+            encoding="utf-8",
+        )
+        (self.repo / "src" / "worker.ts").write_text(
+            "import { Worker } from 'node:worker_threads'\n"
+            "export const buf = new SharedArrayBuffer(16)\n"
+            "export const w = Worker\n",
+            encoding="utf-8",
+        )
+        (self.repo / "src" / "runner.py").write_text(
+            "def run(code):\n    exec('print(1)')\n",
+            encoding="utf-8",
+        )
+        (self.repo / "src" / "shell.ts").write_text(
+            "import * as child_process from 'node:child_process'\n"
+            "export const sh = (cmd: string) => child_process.exec(cmd)\n",
+            encoding="utf-8",
+        )
+
+        pinned2 = self._run("pin", "--base", "main")
+        self.assertEqual(pinned2.returncode, 0, pinned2.stderr)
+        manifest2 = json.loads(pinned2.stdout)
+        rules2 = {(item["rule"], item["match"]) for item in manifest2["triggered_rules"]}
+        self.assertEqual(
+            rules2,
+            {
+                ("persisted_format_pattern", "src/store.ts"),
+                ("persisted_format_pattern", "src/legacy-db.ts"),
+                ("concurrency_pattern", "src/worker.ts"),
+                ("dangerous_exec_pattern", "src/runner.py"),
+                ("dangerous_exec_pattern", "src/shell.ts"),
+            },
+        )
+        self.assertFalse(manifest2["mechanical_triggers_clear"])
+        self.assertEqual(manifest2["required_axes"], ["standards", "spec", "testing", "adversarial"])
 
 
 if __name__ == "__main__":

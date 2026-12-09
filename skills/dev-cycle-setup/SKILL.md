@@ -24,17 +24,17 @@ Summarize what exists, what is missing, and any drift surfaced by [refresh.md](r
 - **Issue labels (GitHub Issues only):** Seed from [templates/triage-labels.md](templates/triage-labels.md) and list any labels from that template (plus `wayfinder:map`, `wayfinder:research`, `wayfinder:decision`, and `wayfinder:prerequisite` if using `wayfinder`) missing on the GitHub repo to create idempotently in step 4.
 - **Domain docs:** Default to single-context (`GLOSSARY.md` + `docs/adr/` at root); offer multi-context (`GLOSSARY-MAP.md`) only when monorepo signals exist. Seed from [templates/domain.md](templates/domain.md).
 - **Delivery and verification:** Preserve existing policy or ask for default route (`direct` vs `pr`), target refs, discovered remote CI (`none` if absent), and verification commands. Keep `docs/agents/delivery.md` (seeded from [templates/delivery.md](templates/delivery.md)) focused on route, refs, and remote CI, and keep verification commands in their single owner per [audit.md](../writing-for-agents/references/audit.md#placement). If no test runner, linter, or typechecker exists yet, note the gap and suggest choosing a minimal baseline via `coding-standards` (never install tools unprompted).
-- **Code-review Layer 0 checks (optional):** Offer to seed `docs/agents/review-rules.json` with discovered fast check commands (`{"checks": [...]}`) for `code-review`, optionally wire a lightweight relative-link and ADR-index doc-integrity check when `docs/` or `docs/adr/` exists, and optionally wire its pre-push receipt hook.
+- **Code-review Layer 0 checks (optional):** Offer to seed `docs/agents/review-rules.json` with discovered fast check commands (`{"checks": [...]}`) for `code-review`, and optionally wire a lightweight relative-link and ADR-index doc-integrity check when `docs/` or `docs/adr/` exists.
 - **Migration / conflicts** (only if [migration.md](references/migration.md) ran): surface any conflicting rules and proposed placements.
 
 ## 3. Confirm drafts
 
-Show the drafted `AGENTS.md` (scoped per [audit.md](../writing-for-agents/references/audit.md#placement) Level 7, omitting boilerplate subsections for conventional `docs/agents/*` paths or default single-context layout), `docs/agents/*` (for refreshes, show only minimal diffs while preserving custom repo policies), missing GitHub labels to create, any proposed repo creation, doc-integrity check, or hook changes, and any migrated glossary/ADR entries. Let the user edit before writing or running external commands.
+Show the drafted `AGENTS.md` (scoped per [audit.md](../writing-for-agents/references/audit.md#placement) Level 7, omitting boilerplate subsections for conventional `docs/agents/*` paths or default single-context layout), `docs/agents/*` (for refreshes, show only minimal diffs while preserving custom repo policies), missing GitHub labels to create, any proposed repo creation or doc-integrity check changes, and any migrated glossary/ADR entries. Let the user edit before writing or running external commands.
 
 ## 4. Write and verify
 
 1. Perform any confirmed repo creation and create confirmed missing GitHub labels via `github-cli`.
 2. Write or update confirmed `docs/agents/*`, any migrated glossary/ADR files, and root `AGENTS.md` (leaving other existing harness rule files untouched). Add `HANDOFF.md` to `.gitignore` if not already ignored.
-3. Verify every relative link/pointer resolves, any `docs/agents/review-rules.json` parses as valid JSON, and any confirmed check or hook runs cleanly.
+3. Verify every relative link/pointer resolves, any `docs/agents/review-rules.json` parses as valid JSON, and any confirmed check runs cleanly.
 
 Completion: confirmed files and GitHub setup are written, links and checks pass, and remaining gaps are reported concisely.

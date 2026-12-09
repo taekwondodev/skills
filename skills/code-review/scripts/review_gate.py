@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic preflight, gate validator, and receipt checker for code-review."""
+"""Deterministic preflight and gate validator for code-review."""
 
 from __future__ import annotations
 
@@ -25,25 +25,21 @@ BUILT_IN_PATH_RULES: list[tuple[str, str]] = [
         r"(^|/)(migrations|schema|persistence)(/|$)|(^|/)(persistence|wal|checkpoint)\.(?!md$|markdown$|txt$|rst$)[^/]+$|\.(sql|prisma|proto|avsc|jsonl|ndjson|sqlite|sqlite3|db)$",
     ),
     ("external_contract_path", r"(^|/)(openapi|swagger)\.[^/]+$|\.(graphql|gql)$"),
-    (
-        "dependency_lockfile_path",
-        r"(^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.lock|poetry\.lock|uv\.lock|go\.sum|Gemfile\.lock)$",
-    ),
     ("ci_workflow_path", r"(^|/)\.github/workflows/|\.gitlab-ci\.ya?ml$|(^|/)Dockerfile(\.[^/]+)?$"),
 ]
 
 BUILT_IN_DIFF_RULES: list[tuple[str, str]] = [
     (
         "concurrency_pattern",
-        r"\b(Mutex|RwLock|Semaphore|Atomic\w+|pthread_|std::sync|threading\.Lock|asyncio\.Lock|synchronized|volatile)\b",
+        r"\b(Mutex|RwLock|Semaphore|Atomic\w+|SharedArrayBuffer|worker_threads|pthread_|std::sync|threading\.Lock|asyncio\.Lock|synchronized|volatile)\b",
     ),
     (
         "dangerous_exec_pattern",
-        r"\b(eval\s*\(|exec\s*\(|subprocess\.Popen|os\.system|child_process\.exec|unsafe\s*\{|DROP\s+TABLE|ALTER\s+TABLE)\b",
+        r"(?<!\.)\b(?:eval|exec)\s*\(|\b(?:subprocess\.Popen|os\.system|child_process\.exec|DROP\s+TABLE|ALTER\s+TABLE)\b|\bunsafe\s*\{",
     ),
     (
         "persisted_format_pattern",
-        r"\.(jsonl|ndjson|sqlite|sqlite3)\b|\b(sqlite3\.connect|from\s+sqlite3\s+import|pickle\.(load|loads|dump|dumps)|shelve\.open)\b",
+        r"\.(jsonl|ndjson|sqlite|sqlite3)\b|\b(node:sqlite|DatabaseSync|better-sqlite3|sqlite3\.connect|from\s+sqlite3\s+import|pickle\.(load|loads|dump|dumps)|shelve\.open)\b",
     ),
 ]
 
@@ -223,17 +219,6 @@ def load_rules_config(repo_root: Path, rules_path: str | None) -> dict[str, Any]
     return data
 
 
-def read_delivery_note(repo_root: Path) -> str | None:
-    delivery = repo_root / "docs" / "agents" / "delivery.md"
-    if not delivery.is_file():
-        return None
-    for line in delivery.read_text(encoding="utf-8").splitlines():
-        if "required verification:" in line.lower():
-            _, _, value = line.partition(":")
-            return line.strip() if value.strip() else None
-    return None
-
-
 def is_ignored_path(rel_path: str, ignore_globs: list[str]) -> bool:
     return any(fnmatch.fnmatch(rel_path, pattern) for pattern in ignore_globs)
 
@@ -285,7 +270,7 @@ def evaluate_risk_triggers(
 
     all_files = sorted(set(changed_files) | set(untracked_files))
     for rel in all_files:
-        if is_ignored_path(rel, ignore_paths):
+        if is_ignored_path(rel, ignore_paths) or TEST_PATH_RE.search(rel):
             continue
         for rid, pat in path_rules:
             if re.search(pat, rel, re.IGNORECASE):
@@ -302,7 +287,7 @@ def evaluate_risk_triggers(
         if line.startswith("+++ "):
             current_file = None
             continue
-        if not current_file or is_ignored_path(current_file, ignore_paths):
+        if not current_file or is_ignored_path(current_file, ignore_paths) or TEST_PATH_RE.search(current_file):
             continue
         if Path(current_file).suffix.lower() in DOC_EXTENSIONS:
             continue
@@ -316,7 +301,7 @@ def evaluate_risk_triggers(
                         triggered.append({"rule": rid, "kind": "diff", "match": current_file})
 
     for rel in untracked_files:
-        if is_ignored_path(rel, ignore_paths) or Path(rel).suffix.lower() in DOC_EXTENSIONS:
+        if is_ignored_path(rel, ignore_paths) or TEST_PATH_RE.search(rel) or Path(rel).suffix.lower() in DOC_EXTENSIONS:
             continue
         full = repo_root / rel
         if not full.is_file():
@@ -431,7 +416,6 @@ def cmd_pin(args: argparse.Namespace) -> int:
             "inline_review_gate": "Design review: run independent review for Medium, Large, or high-risk changes.",
             "layer0_status": "none_configured",
             "layer0_checks": [],
-            "delivery_note": read_delivery_note(repo_root),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         (sdir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -501,7 +485,6 @@ def cmd_pin(args: argparse.Namespace) -> int:
         "snapshot_saved": snapshot_saved,
         "layer0_status": layer0_status,
         "layer0_checks": layer0_checks,
-        "delivery_note": read_delivery_note(repo_root),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     (sdir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -731,7 +714,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 if not ANCHOR_RE.search(row["evidence"]):
                     errors.append(f"{ac_id} row must cite at least one `path:line` anchor.")
 
-    receipt = {
+    result = {
         "status": "pass" if not errors else "fail",
         "mode": manifest["mode"],
         "repo_root": str(repo_root),
@@ -744,30 +727,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
         "errors": errors,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    (sdir / "receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
-    print(json.dumps(receipt, indent=2))
-    return 0 if receipt["status"] == "pass" else 1
-
-
-def cmd_check_receipt(args: argparse.Namespace) -> int:
-    repo_root = resolve_repo_root(Path(args.repo).resolve(), "design")
-    sdir = state_dir_for(repo_root)
-    manifest_path = sdir / "manifest.json"
-    receipt_path = sdir / "receipt.json"
-    if not manifest_path.is_file() or not receipt_path.is_file():
-        print("FAIL: no review receipt found for this repository; run code-review first.", file=sys.stderr)
-        return 1
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-    if receipt.get("status") != "pass":
-        print(f"FAIL: latest review receipt did not pass ({len(receipt.get('errors', []))} errors).", file=sys.stderr)
-        return 1
-    current_hash = live_tree_hash(repo_root, manifest)
-    if current_hash != receipt.get("tree_hash"):
-        print("FAIL: working tree changed after review; re-run `pin` and closing pass.", file=sys.stderr)
-        return 1
-    print(f"PASS: verified receipt matches tree_hash {current_hash[:12]}")
-    return 0
+    print(json.dumps(result, indent=2))
+    return 0 if result["status"] == "pass" else 1
 
 
 def cmd_fix_diff(args: argparse.Namespace) -> int:
@@ -824,7 +785,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pin.add_argument("--no-checks", action="store_true", help="Skip executing Layer 0 checks")
     p_pin.set_defaults(func=cmd_pin)
 
-    p_verify = sub.add_parser("verify", help="Validate review markdown against manifest and write receipt.")
+    p_verify = sub.add_parser("verify", help="Validate review markdown against manifest.")
     p_verify.add_argument("--repo", default=".", help="Repository directory (default: .)")
     p_verify.add_argument("--input", required=True, help="Path to review markdown file or '-' for stdin")
     p_verify.add_argument("--spec", default=None, help="Optional spec file containing numbered AC-N items")
@@ -832,10 +793,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify.add_argument("--waiver", action="append", help="Explicit user waiver in <axis>:<reason> form")
     p_verify.add_argument("--closing-pass", action="store_true", help="Validate a closing-pass return")
     p_verify.set_defaults(func=cmd_verify)
-
-    p_check = sub.add_parser("check-receipt", help="Verify passing review receipt matches current working tree.")
-    p_check.add_argument("--repo", default=".", help="Repository directory (default: .)")
-    p_check.set_defaults(func=cmd_check_receipt)
 
     p_fix = sub.add_parser("fix-diff", help="Show unified diff from pinned reviewed snapshot to current working tree.")
     p_fix.add_argument("--repo", default=".", help="Repository directory (default: .)")

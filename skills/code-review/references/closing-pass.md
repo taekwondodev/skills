@@ -16,7 +16,7 @@ Give the closing reviewer the original blocking findings, the fix diff, and path
 - Run [risk-gate.md](risk-gate.md) only for risks introduced by the fix itself.
 - Return only the checked axes per [result-contract.md](result-contract.md), omitting closed findings.
 
-Validate the closing-pass return with `python3 <skill-dir>/scripts/review_gate.py verify --input <file-or-stdin> --closing-pass` so `/tmp/code-review/<repo-id>/receipt.json` updates to the fixed `tree_hash`.
+Validate the closing-pass return with `python3 <skill-dir>/scripts/review_gate.py verify --input <file-or-stdin> --closing-pass` on the fixed `tree_hash`.
 
 ## After the pass and recurrence
 
@@ -24,4 +24,4 @@ Validate the closing-pass return with `python3 <skill-dir>/scripts/review_gate.p
 - **Repeated counterexample:** if a second blocking counterexample hits the same property, stop patching single cases. Choose a structural fix or generated/exhaustive check per [testing](../../testing/SKILL.md#proportion-and-tooling) and retain confirmed counterexamples as regressions.
 - **Repeated mechanical violation:** if the same mechanical violation recurs, add it to `### rule-proposals` per [result-contract.md](result-contract.md#format) and surface all proposals as optional follow-ups after the pass closes (never inside the fix diff).
 
-Completion: every blocker is closed with verified evidence or decided by the user, and the final verified revision is recorded in `receipt.json`.
+Completion: every blocker is closed with verified evidence or decided by the user, and `verify` passes on the final revision.

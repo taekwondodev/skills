@@ -45,7 +45,7 @@ Give delegated reviewers the manifest fields (`base_sha`, `diff_command` or a di
 
 ## 3. Resolve, verify gate, and close
 
-For delegated or mechanically triggered reviews, validate the merged review markdown with `python3 <skill-dir>/scripts/review_gate.py verify --input <file-or-stdin>` (adding `--spec <path>` or `--ac AC-N` when numbered acceptance criteria exist, and `--waiver <axis>:<reason>` only after explicit user approval). This checks `tree_hash` freshness, required axes, coverage gates, zero open blockers, anchor existence, and AC coverage, writing `/tmp/code-review/<repo-id>/receipt.json`.
+For delegated or mechanically triggered reviews, validate the merged review markdown with `python3 <skill-dir>/scripts/review_gate.py verify --input <file-or-stdin>` (adding `--spec <path>` or `--ac AC-N` when numbered acceptance criteria exist, and `--waiver <axis>:<reason>` only after explicit user approval). This checks `tree_hash` freshness, required axes, coverage gates, zero open blockers, anchor existence, and AC coverage.
 
 For standalone review requests, return the findings and stop without editing code. Inside an implementation loop or when fixes are requested, route findings as follows:
 
@@ -55,6 +55,6 @@ For standalone review requests, return the findings and stop without editing cod
 - **Judgment calls (`consider`):** escalate to the user; never auto-expand scope.
 - **Coverage gates:** `partial` or `unavailable` requires resolution or explicit user acceptance before delivery. `skipped` is valid only for a missing Spec contract or a justified [risk-gate.md](references/risk-gate.md) skip.
 
-Before applying fixes for blockers or verifying fixes, load [closing-pass.md](references/closing-pass.md). Repositories or harnesses wanting hard pre-commit/pre-push enforcement can run `python3 <skill-dir>/scripts/review_gate.py check-receipt` as a hook to verify a passing receipt matches the current `tree_hash`.
+Before applying fixes for blockers or verifying fixes, load [closing-pass.md](references/closing-pass.md).
 
 Completion: `pin` ran on the reviewed revision, every required axis is accounted for, delegated/triggered reviews passed `verify` (or blockers are reported/escalated), and remaining limits are explicit.
