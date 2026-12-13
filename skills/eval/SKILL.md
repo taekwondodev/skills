@@ -27,4 +27,11 @@ Evaluate a skill edit (working tree vs last committed version) or candidate adop
 
 ## Reply
 
-Report the variant, rubric, per-candidate notes, judge verdict with revealed model mapping, synthesis, promotion recommendation, and any unresolved limits.
+Write one concise plain-language summary, replacing blind labels with plain names (such as old vs new, or without skill vs with skill).
+
+1. **Decision:** Clear recommendation (keep, revert, or re-test; adopt or skip for a candidate skill), plus one sentence stating which version worked better and why.
+2. **What was tested:** One or two sentences describing the skill change and the task given to the agents.
+3. **What changed in practice:** Short bullets or a compact table of concrete behavioral differences (what improved, regressed, or stayed the same) in plain terms rather than rubric IDs or raw scores.
+4. **Confidence and caveats:** One short line listing the models used (runs and judge) and any limits from the run (such as a small sample or a run that skipped the skill).
+
+Hold back raw rubric text and per-run logs unless the user asks for the full breakdown.
