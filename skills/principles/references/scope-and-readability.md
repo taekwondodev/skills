@@ -24,6 +24,7 @@ Reader load has two axes: layers to trace between question and answer, and hidde
 - **Make code self-explanatory first.** Express *what* code does through names, types, and structure instead of narrating syntax. Keep short inline comments only for non-obvious *why* (invariants, subtle workarounds, external constraints, required tool directives, legal notices).
 - **Collapse forwarding layers.** Inline one-caller wrappers, single-implementation adapters, and pass-through methods unless a real boundary justifies them.
 - **Shrink state scope.** Prefer returns over mutations, locals over fields, fields over module state, module state over globals. Derive instead of syncing.
+- **Group by domain at the layout inflection point.** Keep small trees flat without premature subdirectories or pass-through re-export files. When introducing a new multi-file bounded context, or when a flat directory accumulates sibling files under a repeated domain prefix, move to a domain directory instead of encoding folders as filename prefixes. Add a public entrypoint or barrel only when it protects a real boundary or simplifies callers without introducing import cycles, defeating lazy loading, or hurting bundling and tree-shaking.
 - **Test:** Can a new reader answer "where does X come from?" and "what can change X?" in under 30 seconds? If not, cut layers or state.
 
 ## Style Serves Outcomes
