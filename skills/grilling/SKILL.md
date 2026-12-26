@@ -19,15 +19,13 @@ Start from evidence and user decisions already established in the conversation; 
 Track settled decisions, verified facts, open hypotheses, and the current frontier (only decisions whose prerequisites are settled). Load specialists only when needed:
 - [investigation](../investigation/SKILL.md) (how/why/unknown cause), [forensics](../forensics/SKILL.md) (live or trace diagnostics), [prototype](../prototype/SKILL.md) (disposable experiment), [perf](../perf/SKILL.md) (measured performance), [domain-modeling](../domain-modeling/SKILL.md) (glossary/ADRs), or [architect](../architect/SKILL.md) (unsettled boundaries/shapes; note `architect` proceeds within approved scope unless the user requests a sketch checkpoint).
 
-## Asking questions (terminal fast path vs browser)
+## Asking questions
 
-- **Fast path (1-2 text-only questions):** Ask directly in the terminal using the available structured user-question tool (or concise chat if unavailable) without launching `lavagna`.
-- **Multi-question or visual/interactive rounds:** Run `lavagna check`. On exit 0, load [browser-rounds.md](references/browser-rounds.md) for the phase; otherwise use the terminal.
-- Put the recommended option first without presenting it as mandatory, keep alternatives in the options field, batch independent frontier questions together, and sequence dependent ones. Stop and recompute the frontier whenever user feedback corrects an assumption.
+Put the recommended option first without presenting it as mandatory, keep alternatives in the options field, batch independent frontier questions together, and sequence dependent ones. Stop and recompute the frontier whenever user feedback corrects an assumption.
 
 ## Checkpoint and handoff
 
-- **Normal completion:** When the frontier is empty, recap settled decisions, disclosed technical choices and rationale, decisive evidence, rejected options, and open risks. Confirm with the user (or via `lavagna` confirmation + `lavagna close`). Report the recommended next phase and stop; do not auto-start `to-spec` or `implement`.
+- **Normal completion:** When the frontier is empty, recap settled decisions, disclosed technical choices and rationale, decisive evidence, rejected options, and open risks. Confirm with the user. Report the recommended next phase and stop; do not auto-start `to-spec` or `implement`.
 - **Open-frontier handoff to `wayfinder`:** When breadth-first grilling reveals genuine multi-session fog that stays open, pause cleanly and hand the design tree to [wayfinder](../wayfinder/SKILL.md) to chart decision tickets.
 
 For an agent-facing return, use the `Decision` shape in [agent-results.md](../writing-for-agents/references/agent-results.md#decision).
