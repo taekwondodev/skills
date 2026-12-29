@@ -26,7 +26,7 @@ Load [description.md](references/description.md) and draft the PR body from the 
 ## 4. Publish or update
 
 1. Push the verified head to the source remote without force.
-2. Create or update the PR via `github-cli` with explicit target repo, head, base, and `--body-file` (use `--draft` only when requested or when review/checks are incomplete).
+2. Create or update the PR via `github-cli` with explicit target repo, head, and base (open as a draft only when requested or when review/checks are incomplete).
 3. Confirm the PR URL, head SHA, and state.
 
 ## 5. Return or land
