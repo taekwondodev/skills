@@ -14,7 +14,7 @@ Shared structured markdown contracts for skill-to-skill and subagent returns. Ke
 Use the shape that matches the skill's output. Omit empty optional bullets; keep explicit `Limits` or `Open` lines whenever coverage is partial or unavailable.
 
 ### Delivery
-Used by `commit`, `pr`, `implement`, `to-spec`, `to-tickets`, `handoff`, `wayfinder`, `domain-modeling`:
+Used by `commit`, `pr`, `implement`, `to-spec`, `to-tickets`, `handoff`, `wayfinder`, `project-design`:
 - **Status:** `done` | `blocked` | `partial`
 - **Artifacts:** paths, commits, PR/issue numbers, or URLs produced
 - **Checks:** command or artifact verified -> `pass` | `fail` | `skipped` (with reason)
@@ -22,7 +22,7 @@ Used by `commit`, `pr`, `implement`, `to-spec`, `to-tickets`, `handoff`, `wayfin
 - **Limits:** gaps, unverified scopes, or skipped checks (or `none`)
 
 ### Evidence
-Used by `investigation`, `forensics`, `blast-radius`, `prototype`, `coding-standards`:
+Used by `investigation`, `forensics`, `blast-radius`, `empirical-evaluate`, `coding-standards`:
 - **Status:** `answered` | `partial` | `blocked`
 - **Answer:** direct finding or recommendation
 - **Evidence:** bulleted claims with exact file:line, command output, or commit anchors

@@ -10,7 +10,7 @@ Audit strict-scope agent and technical docs per [audit.md#scope](../../writing-f
 
 1. **Skill-contract drift:** Compare `docs/agents/*` and `AGENTS.md` against current skill paths, templates, `docs/agents/review-rules.json`, tests/CI, and default branches. Flag outdated pointers, stale commands, outdated tracker/label sections, incomplete ADR indexes, or missing link/ADR doc-integrity checks when `docs/` or `docs/adr/` exists.
 2. **Shadow context files:** Look for non-standard files overlapping agent context (for example, an alternate glossary or repo-local doc-governance guide). Before proposing any rename, merge, or deletion, search non-doc files (`src/`, `scripts/`, `tests/`, CI) for references to that path and report any code dependencies.
-3. **Structural health:** Audit `AGENTS.md` and existing docs structurally (no hard line cap) against [audit.md#placement](../../writing-for-agents/references/audit.md#placement) and [audit.md#checks](../../writing-for-agents/references/audit.md#checks), also flagging boilerplate subsections that merely repeat conventional `docs/agents/*` paths or default layouts.
+3. **Structural health:** Audit `AGENTS.md` and existing docs structurally (no hard line cap) against [audit.md#placement](../../writing-for-agents/references/audit.md#placement) and [audit.md#checks](../../writing-for-agents/references/audit.md#checks), also flagging boilerplate subsections that merely repeat conventional `docs/agents/*` paths or default layouts and stale `critical_paths` globs in `docs/agents/review-rules.json`.
 
 ## Present and confirm
 

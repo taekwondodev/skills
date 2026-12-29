@@ -7,7 +7,7 @@ How dev-cycle skills consume this repo's domain documentation.
 - **Single-context (default):** `GLOSSARY.md` at the repo root and ADRs in `docs/adr/`.
 - **Multi-context (monorepos with `GLOSSARY-MAP.md`):** root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files, with system-wide ADRs in `docs/adr/` and context ADRs in `src/<context>/docs/adr/`.
 
-If these files do not exist yet, proceed silently without flagging them; `/domain-modeling` creates them lazily when terms or qualifying decisions arise.
+If these files do not exist yet, proceed silently without flagging them; `/project-design` creates them lazily when terms or qualifying decisions arise.
 
 ## Consumer rules
 

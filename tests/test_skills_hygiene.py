@@ -11,6 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = REPO_ROOT / "skills"
 ALLOWED_REVIEW_RULE_KEYS = {
     "checks",
+    "critical_paths",
     "ignore_rules",
     "ignore_paths",
     "add_path_rules",

@@ -17,7 +17,9 @@ Stay active across turns for the current task until reset by a new task request.
 
 ## Ground, size, and check clarity
 
-Gather the read-only evidence needed to understand the task before sizing or editing (inspect relevant code, reproduce a bug, or measure a performance baseline).
+Gather the read-only evidence needed to understand the task before sizing or editing (inspect relevant code, project principles/goals in `AGENTS.md` and `docs/ARCHITECTURE.md` when present, reproduce a bug, or measure a performance baseline).
+
+For a new feature, refactor, or unsettled design ask outside trivial Small bug fixes, check it against active project principles, measurable goals, and non-goals. When the ask adds scope/complexity outside established patterns, touches a non-goal, or relies on unproven assumptions about project goals, load [empirical-evaluate](../empirical-evaluate/SKILL.md) before drafting an Alignment Brief. Do not proceed past an unresolved `Challenge` against a non-goal or complexity budget; surface it so the user can drop, reshape, or intentionally revise the principle via [project-design](../project-design/SKILL.md).
 
 Route by **execution span**, **risk**, and **clarity** from grounded evidence rather than from the initial prompt alone.
 
@@ -54,7 +56,8 @@ Bound verification effort to failure cost per [Proportional proof](../principles
 | **Bug fix** | Reproduce and trace root cause ([verification-and-debugging.md](../principles/references/verification-and-debugging.md)), then follow the sized route (add regression test, fix, review). |
 | **Refactoring** | Pin behavior, run [blast-radius](../blast-radius/SKILL.md) if consumer impact is uncertain, subtract dead weight, migrate callers, verify equivalence. |
 | **Performance / metric tuning** | [perf](../perf/SKILL.md); apply the sized route if the chosen change is Medium or Large. |
-| **Architecture / design fork** | [architect](../architect/SKILL.md) for unsettled boundaries; [prototype](../prototype/SKILL.md) or [arena](../arena/SKILL.md) when comparing distinct options; [domain-modeling](../domain-modeling/SKILL.md) for glossary/ADRs. |
+| **Idea / proposal evaluation** | [empirical-evaluate](../empirical-evaluate/SKILL.md) to test a new ask, idea, or design fork against project principles, measurable goals, and empirical evidence. |
+| **Architecture / design fork** | [architect](../architect/SKILL.md) for unsettled boundaries; [empirical-evaluate](../empirical-evaluate/SKILL.md) or [arena](../arena/SKILL.md) when testing or comparing distinct options; [project-design](../project-design/SKILL.md) for project principles, measurable goals, glossary, and ADRs. |
 | **Large / multi-session work** | [wayfinder](../wayfinder/SKILL.md) for decision maps; [handoff](../handoff/SKILL.md) and [session-pickup](../session-pickup/SKILL.md) at context boundaries; [show-me-your-work](../show-me-your-work/SKILL.md) for unattended runs. |
 
 Load `github-cli` before GitHub operations.

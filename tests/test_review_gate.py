@@ -447,6 +447,71 @@ class ReviewGateTests(unittest.TestCase):
         self.assertFalse(manifest2["mechanical_triggers_clear"])
         self.assertEqual(manifest2["required_axes"], ["standards", "spec", "testing", "adversarial"])
 
+    def test_critical_paths_glob_matching_without_forcing_adversarial(self) -> None:
+        (self.repo / "docs" / "agents").mkdir(parents=True)
+        (self.repo / "docs" / "agents" / "review-rules.json").write_text(
+            json.dumps(
+                {
+                    "critical_paths": [
+                        "main.go",
+                        ".config.json",
+                        "internal/live/**",
+                        "**/budget.py",
+                        "src/*.ts",
+                    ],
+                    "ignore_paths": ["internal/live/ignored.go"],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (self.repo / "main.go").write_text("package main\n", encoding="utf-8")
+        (self.repo / ".config.json").write_text("{}\n", encoding="utf-8")
+        (self.repo / "internal" / "live" / "sub").mkdir(parents=True)
+        (self.repo / "internal" / "live" / "run.go").write_text("package live\n", encoding="utf-8")
+        (self.repo / "internal" / "live" / "sub" / "frame.go").write_text("package sub\n", encoding="utf-8")
+        (self.repo / "internal" / "live" / "ignored.go").write_text("package live\n", encoding="utf-8")
+        (self.repo / "internal" / "live2").mkdir(parents=True)
+        (self.repo / "internal" / "live2" / "other.go").write_text("package live2\n", encoding="utf-8")
+        (self.repo / "scripts").mkdir(parents=True)
+        (self.repo / "scripts" / "budget.py").write_text("LIMIT = 10\n", encoding="utf-8")
+        (self.repo / "src" / "entry.ts").write_text("export const x = 1\n", encoding="utf-8")
+        (self.repo / "src" / "nested").mkdir(parents=True)
+        (self.repo / "src" / "nested" / "deep.ts").write_text("export const y = 2\n", encoding="utf-8")
+
+        pinned = self._run("pin", "--base", "main")
+        self.assertEqual(pinned.returncode, 0, pinned.stderr)
+        manifest = json.loads(pinned.stdout)
+        self.assertEqual(
+            manifest["critical_path_files"],
+            [
+                ".config.json",
+                "internal/live/run.go",
+                "internal/live/sub/frame.go",
+                "main.go",
+                "scripts/budget.py",
+                "src/entry.ts",
+            ],
+        )
+        self.assertTrue(manifest["mechanical_triggers_clear"])
+        self.assertEqual(manifest["required_axes"], ["standards", "spec"])
+
+        # Non-list or non-string critical_paths entries fail cleanly
+        (self.repo / "docs" / "agents" / "review-rules.json").write_text(
+            json.dumps({"critical_paths": "main.go"}),
+            encoding="utf-8",
+        )
+        bad = self._run("pin", "--base", "main")
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("critical_paths", bad.stderr)
+
+        (self.repo / "docs" / "agents" / "review-rules.json").write_text(
+            json.dumps({"critical_paths": ["main.go", 123]}),
+            encoding="utf-8",
+        )
+        bad_elem = self._run("pin", "--base", "main")
+        self.assertEqual(bad_elem.returncode, 1)
+        self.assertIn("critical_paths", bad_elem.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

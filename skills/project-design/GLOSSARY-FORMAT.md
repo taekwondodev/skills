@@ -42,4 +42,4 @@ When a repo uses multiple bounded contexts, list them and their relationships in
 - Ordering -> Billing: Ordering emits `OrderPlaced`; Billing generates invoices
 ```
 
-Layout selection follows [domain-modeling/SKILL.md](SKILL.md#layout). When multiple contexts exist and ownership of a new term is unclear, ask.
+Layout selection follows [project-design/SKILL.md](SKILL.md#layout). When multiple contexts exist and ownership of a new term is unclear, ask.

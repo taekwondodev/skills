@@ -22,4 +22,4 @@ Use this contract for agent-facing documents from titles and comments through sk
 - Designing or restructuring a skill or doc: [authoring.md](references/authoring.md)
 - Auditing changed Markdown files: [audit.md](references/audit.md)
 - Skill frontmatter, invocation tiers, and isolation: [SKILL-MECHANICS.md](SKILL-MECHANICS.md)
-- ADRs: [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md)
+- ADRs: [ADR-FORMAT.md](../project-design/ADR-FORMAT.md)

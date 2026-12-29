@@ -34,11 +34,11 @@ License: MIT, Copyright (c) 2026 Matt Pocock
 The following skills are copies or adaptations of Matt Pocock skills:
 
 - code-review
-- domain-modeling
+- empirical-evaluate (disposable experiment guidance adapted from prototype)
 - grilling
 - handoff
 - implement
-- prototype
+- project-design (glossary and ADR guidance adapted from domain-modeling)
 - to-spec
 - to-tickets
 - wayfinder
@@ -72,5 +72,7 @@ The remaining skills in this repository are original to this project:
 - commit
 - dev-cycle
 - dev-cycle-setup
+- empirical-evaluate (project principle and goal evaluation)
 - github-cli
 - principles (Style Serves Outcomes rule)
+- project-design (project principles, goals, and mechanical promotion)

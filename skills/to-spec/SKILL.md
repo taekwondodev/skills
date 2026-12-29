@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # To Spec
 
-Synthesize already-settled context into an unambiguous specification and publish it to the issue tracker. Do not run a fresh interview; load [grilling](../grilling/SKILL.md) (and [domain-modeling](../domain-modeling/SKILL.md) for domain terms) only for genuine unresolved gaps.
+Synthesize already-settled context into an unambiguous specification and publish it to the issue tracker. Do not run a fresh interview; load [grilling](../grilling/SKILL.md) (and [project-design](../project-design/SKILL.md) for project principles or domain terms) only for genuine unresolved gaps.
 
 Start only when the user requests a spec, approves a `to-spec` transition from `dev-cycle`, or graduates a `wayfinder` map. Verify `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` exist before publishing (if missing, direct the user to `/dev-cycle-setup`). Follow `writing-for-agents` prose rules.
 
@@ -14,7 +14,7 @@ Start only when the user requests a spec, approves a `to-spec` transition from `
 
 - **Existing issue:** fetch its full body, comments, and labels; update it in place instead of creating a duplicate.
 - **Completed `wayfinder` map:** read `Decisions so far` plus the body and resolution comment of each closed child ticket.
-- Carry forward settled `architect` sketches, `investigation`/`prototype`/`blast-radius` evidence, and principles that changed actual decisions (such as [Experience First](../principles/references/tooling-and-experience.md#experience-first) or [Migrate Callers and Converge](../principles/references/migrations-and-concurrency.md#migrate-callers-and-converge)).
+- Carry forward settled `architect` sketches, `investigation`/`empirical-evaluate`/`blast-radius` evidence, and principles that changed actual decisions (such as [Experience First](../principles/references/tooling-and-experience.md#experience-first) or [Migrate Callers and Converge](../principles/references/migrations-and-concurrency.md#migrate-callers-and-converge)).
 
 ## Content rules
 
@@ -22,7 +22,7 @@ Write the smallest specification that leaves an implementer and reviewer with ze
 
 - **Behavior over internals:** specify observable behavior, invariants, compatibility/rollback constraints, and non-obvious tradeoffs (`over <rejected> because <reason>` or ADR/map ref). Omit backstory, motivation filler, restatements across sections, and speculative internal helper or field names.
 - **Adaptive structure:** start from the default template below and omit empty sections. Add a focused section or snippet (schema, state transitions, migration order) only when it clarifies a boundary better than prose.
-- **Domain alignment:** use the project's glossary vocabulary, respect existing ADRs, and apply [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) before creating a separate ADR.
+- **Domain alignment:** use the project's glossary vocabulary, respect active project principles, goals, and ADRs, and apply [ADR-FORMAT.md](../project-design/ADR-FORMAT.md) before creating a separate ADR.
 
 ## Publish
 

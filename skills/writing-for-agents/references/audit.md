@@ -16,10 +16,10 @@ Route knowledge to the cheapest valid owner (prefer earlier items):
 1. **Code, types, schemas, and policy lints:** exact APIs, defaults, thresholds, and executable AST/policy lint rules with self-teaching diagnostics (naming the rule, preferred replacement, and ADR when applicable).
 2. **Tests and doc-integrity checks:** edge-case matrices, state transitions, and automated doc-integrity tests (relative links, ADR index completeness, code-backed URL/allowlist constants).
 3. **Issues, PRs, and CI:** task scope, history, and check runs.
-4. **`docs/adr/`:** enduring decisions passing the 3-part gate in [ADR-FORMAT.md](../../domain-modeling/ADR-FORMAT.md).
+4. **`docs/adr/`:** enduring decisions passing the 3-part gate in [ADR-FORMAT.md](../../project-design/ADR-FORMAT.md).
 5. **`GLOSSARY.md`:** canonical non-obvious domain terms and disambiguations.
-6. **User, operator, or architecture guides:** user-facing commands, behavior, limits, and recovery, plus subsystem ownership maps and decision indexes (such as `docs/ARCHITECTURE.md`) per [authoring.md](authoring.md#context-pointers).
-7. **`AGENTS.md`:** explicit external mutation boundaries, counter-default operational rules, non-lintable outward text framing, and a compact reference map. Omit verification commands when `docs/agents/review-rules.json` or an unambiguous standard project manifest owns them; keep commands in `AGENTS.md` only when no manifest exists or the right invocation is non-obvious.
+6. **User, operator, or architecture guides:** user-facing commands, behavior, limits, and recovery, plus measurable project goals/baselines, judgment-only design principles and non-goals, subsystem ownership maps, and decision indexes (such as `docs/ARCHITECTURE.md`) per [authoring.md](authoring.md#context-pointers).
+7. **`AGENTS.md`:** compact project compass (3-6 bullets for primary measure, critical path, complexity budget, and binding non-goals without repeating guide prose), explicit external mutation boundaries, counter-default operational rules, non-lintable outward text framing, and a compact reference map. Omit verification commands when `docs/agents/review-rules.json` or an unambiguous standard project manifest owns them; keep commands in `AGENTS.md` only when no manifest exists or the right invocation is non-obvious.
 
 ## Checks
 

@@ -4,7 +4,7 @@ How dev-cycle skills consume this repo's domain documentation.
 
 ## Layout
 
-This repo uses a single-context layout: `GLOSSARY.md` at the repo root and ADRs in `docs/adr/`. If these files do not exist yet, proceed silently without flagging them; `/domain-modeling` creates them lazily when terms or qualifying decisions arise.
+This repo uses a single-context layout: `GLOSSARY.md` at the repo root and ADRs in `docs/adr/`. If these files do not exist yet, proceed silently without flagging them; `/project-design` creates them lazily when terms or qualifying decisions arise.
 
 ## Consumer rules
 

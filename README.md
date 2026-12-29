@@ -29,9 +29,9 @@ This repository is licensed under the [MIT License](LICENSE). See [NOTICE.md](NO
 | [to-tickets](skills/to-tickets/SKILL.md) | Split an approved specification into tracer-bullet implementation tickets with dependencies. |
 | [wayfinder](skills/wayfinder/SKILL.md) | Map large, multi-session uncertain projects as decision tickets and resolve them incrementally. |
 | [architect](skills/architect/SKILL.md) | Design types, signatures, ownership, and module boundaries before writing code. |
-| [domain-modeling](skills/domain-modeling/SKILL.md) | Sharpen project domain terminology in `GLOSSARY.md` and record architectural decisions (ADRs). |
+| [project-design](skills/project-design/SKILL.md) | Define and maintain project design principles, measurable goals, non-goals, glossary terms, and ADRs. |
 | [arena](skills/arena/SKILL.md) | Compare independent candidate solutions in parallel and synthesize the strongest shape. |
-| [prototype](skills/prototype/SKILL.md) | Build a small disposable experiment to settle a technical or behavioral fork empirically. |
+| [empirical-evaluate](skills/empirical-evaluate/SKILL.md) | Evaluate a new ask, idea, or design fork against project principles and goals using empirical evidence. |
 
 ## Implementation, verification, and delivery
 

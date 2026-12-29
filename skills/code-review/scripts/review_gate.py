@@ -219,8 +219,56 @@ def load_rules_config(repo_root: Path, rules_path: str | None) -> dict[str, Any]
     return data
 
 
+def glob_to_regex(pattern: str) -> re.Pattern[str]:
+    norm = pattern.replace("\\", "/")
+    while norm.startswith("./"):
+        norm = norm[2:]
+    parts: list[str] = ["^"]
+    i = 0
+    n = len(norm)
+    while i < n:
+        if norm.startswith("**/", i):
+            parts.append("(?:.*/)?")
+            i += 3
+        elif norm.startswith("/**", i) and i + 3 == n:
+            parts.append("/.*")
+            i += 3
+        elif norm.startswith("**", i):
+            parts.append(".*")
+            i += 2
+        elif norm[i] == "*":
+            parts.append("[^/]*")
+            i += 1
+        elif norm[i] == "?":
+            parts.append("[^/]")
+            i += 1
+        else:
+            parts.append(re.escape(norm[i]))
+            i += 1
+    parts.append("$")
+    return re.compile("".join(parts))
+
+
 def is_ignored_path(rel_path: str, ignore_globs: list[str]) -> bool:
     return any(fnmatch.fnmatch(rel_path, pattern) for pattern in ignore_globs)
+
+
+def detect_critical_path_files(all_touched: list[str], rules_cfg: dict[str, Any]) -> list[str]:
+    ignore_paths = list(rules_cfg.get("ignore_paths", []))
+    raw_patterns = rules_cfg.get("critical_paths", [])
+    if not isinstance(raw_patterns, list) or not all(isinstance(p, str) for p in raw_patterns):
+        raise GateError("`critical_paths` in review-rules.json must be a list of glob strings.")
+    compiled = [glob_to_regex(p.strip()) for p in raw_patterns if p.strip()]
+    if not compiled:
+        return []
+    matched: list[str] = []
+    for rel in all_touched:
+        if is_ignored_path(rel, ignore_paths):
+            continue
+        norm_rel = rel.replace("\\", "/")
+        if any(regex.match(norm_rel) for regex in compiled):
+            matched.append(rel)
+    return matched
 
 
 def detect_doc_files(all_touched: list[str], rules_cfg: dict[str, Any]) -> list[str]:
@@ -410,6 +458,7 @@ def cmd_pin(args: argparse.Namespace) -> int:
             "repo_root": str(repo_root),
             "targets": design["targets"],
             "tree_hash": design["tree_hash"],
+            "critical_path_files": [],
             "triggered_rules": [],
             "required_axes": ["standards", "spec"],
             "mechanical_triggers_clear": True,
@@ -449,6 +498,7 @@ def cmd_pin(args: argparse.Namespace) -> int:
 
     changed_test_files = detect_test_files(all_touched, rules_cfg)
     changed_doc_files = detect_doc_files(all_touched, rules_cfg)
+    critical_path_files = detect_critical_path_files(all_touched, rules_cfg)
     risk_triggered = len(triggered) > 0
     required_axes = ["standards", "spec"]
     if changed_test_files:
@@ -468,6 +518,7 @@ def cmd_pin(args: argparse.Namespace) -> int:
         "untracked_files": diff_state["untracked_files"],
         "changed_test_files": changed_test_files,
         "changed_doc_files": changed_doc_files,
+        "critical_path_files": critical_path_files,
         "diff_stat": {
             "files": len(all_touched),
             "insertions": diff_state["insertions"],
