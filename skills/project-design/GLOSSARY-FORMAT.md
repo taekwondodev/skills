@@ -15,12 +15,11 @@ _Avoid_: Purchase, transaction
 
 **Invoice**:
 A request for payment sent to a customer after delivery.
-_Avoid_: Bill, payment request
 ```
 
 ## Rules
 
-- **Be opinionated:** pick one canonical term per concept and list rejected synonyms under `_Avoid_`.
+- **Be opinionated:** pick one canonical term per concept. Add `_Avoid_` only when false friends, legacy names, or colliding terms actually cause confusion; omit it for self-contained terms.
 - **Keep definitions tight:** one or two sentences max, defining what the concept IS.
 - **Non-obvious domain distinctions only:** exclude generic programming concepts (timeouts, utilities, error types) and self-evident code types whose name and structure already explain them.
 - **Group under subheadings** only when natural clusters emerge.
