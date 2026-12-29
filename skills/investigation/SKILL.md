@@ -10,12 +10,12 @@ Answer read-only questions using inspected evidence without modifying code or ex
 
 - **How (current behavior):** Trace the real execution path from trigger to effect; identify ownership, data flow, and boundaries from live code.
 - **Why (rationale / history):** Recover why code or a decision exists using git history, PRs/issues, ADRs, and comments. Distinguish recorded rationale from inference.
-- **Unknown cause:** State hypotheses, search relevant code/docs/runtime sources (verify external library versions and APIs against official docs, never memory), and run the smallest read-only probe that distinguishes hypotheses.
+- **Unknown cause:** State hypotheses, search relevant code/docs/runtime sources, and run the smallest read-only probe that distinguishes hypotheses.
 
 ## Procedure
 
 1. State the question, mode, and scope.
-2. Inspect authoritative sources directly; delegate broad multi-area research to subagents with [agent-results.md](../writing-for-agents/references/agent-results.md#evidence).
+2. Inspect authoritative sources directly (verify external library versions and APIs against official docs, never memory); delegate broad multi-area research to subagents with [agent-results.md](../writing-for-agents/references/agent-results.md#evidence).
 3. When a material claim depends on runtime behavior, select a minimal real check per [Proportional proof](../principles/references/verification-and-debugging.md#proportional-proof).
 4. Separate observed facts, rejected hypotheses, and unresolved uncertainty.
 

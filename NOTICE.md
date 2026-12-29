@@ -68,7 +68,6 @@ junk patterns, retention bar, and candidate evidence.
 The remaining skills in this repository are original to this project:
 
 - capture-issue
-- coding-standards
 - commit
 - dev-cycle
 - dev-cycle-setup

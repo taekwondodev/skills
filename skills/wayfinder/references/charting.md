@@ -4,7 +4,7 @@ Load when starting Wayfinder from a loose idea.
 
 ## Procedure
 
-1. **Pin down the destination:** Reuse the destination, inspected evidence, active project principles/goals (`AGENTS.md`, `docs/ARCHITECTURE.md` when present), and decisions already settled in the conversation. Load [grilling](../../grilling/SKILL.md) (and [project-design](../../project-design/SKILL.md), [architect](../../architect/SKILL.md), or [coding-standards](../../coding-standards/SKILL.md) if needed) only if the destination itself still has open user-owned ambiguity.
+1. **Pin down the destination:** Reuse the destination, inspected evidence, active project principles/goals (`AGENTS.md`, `docs/ARCHITECTURE.md` when present), and decisions already settled in the conversation. Load [grilling](../../grilling/SKILL.md) (and [project-design](../../project-design/SKILL.md), [architect](../../architect/SKILL.md), or [empirical-evaluate](../../empirical-evaluate/SKILL.md) if needed) only if the destination itself still has open user-owned ambiguity.
 2. **Surface the remaining frontier breadth-first:** Fan out across unresolved areas rather than drilling deep into one branch or revisiting settled choices.
    - If no multi-session fog remains, do not create a map; hand back to [dev-cycle](../../dev-cycle/SKILL.md) or finish settling the open forks directly.
    - If open user-owned decisions remain beyond a single session, chart the map from the unresolved frontier (one ticket per sharp unsettled question).
